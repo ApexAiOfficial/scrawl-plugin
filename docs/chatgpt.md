@@ -1,45 +1,15 @@
 # ChatGPT: status and the path to support
 
-**ChatGPT cannot use Scrawl yet.** This page says why, exactly what remains, and what would change in this
+**ChatGPT cannot use Scrawl yet.** This page says why, and what would change in this
 repository. The plugin installs and authenticates in the Codex CLI today; see [codex.md](codex.md).
 
 ## Why not today
 
-| ChatGPT requires | Scrawl 0.8.0 has |
-| --- | --- |
-| A public HTTPS MCP endpoint (a Secure MCP Tunnel serves private testing only, never a published plugin) | An MCP endpoint bound to loopback only |
-| No auth, or OAuth 2.1 sign-in. ChatGPT cannot send a custom API key | A per-request ApexAPI key as a bearer token |
-| Protected resource metadata (RFC 9728) whose `authorization_servers` names an OAuth server | Protected resource metadata with no authorization server |
-
-An API key typed into ChatGPT is not an option: OpenAI's plugin authentication supports `noauth` and `oauth2`
-only, and the submission portal's connection form does not accept API-key declarations.
-
-## What remains, on the server
-
-1. **A public endpoint.** Serve `/mcp` over HTTPS on a public host, with the same per-request auth, rate
-   limits and policy gates as today, and the abuse controls a public endpoint needs.
-2. **An OAuth 2.1 authorization server** in front of ApexAPI accounts (an external identity provider, or one
-   built into ApexAPI):
-   - authorization-code flow with PKCE `S256` (`code_challenge_methods_supported` includes `S256`);
-   - authorization server metadata (RFC 8414) and the resource metadata's `authorization_servers` pointing at
-     it;
-   - client registration by Client ID Metadata Document (preferred; ChatGPT's client ID is an HTTPS URL) and,
-     for older clients, Dynamic Client Registration;
-   - the redirect URI `https://chatgpt.com/connector_platform_oauth_redirect` allowed;
-   - the `resource` parameter copied into the token's audience, and checked on every request, so a token
-     minted for another service is refused;
-   - `iss` returned in authorization responses (RFC 9207) if the metadata advertises it;
-   - token scopes mapped to the existing ApexAPI scopes, so a signed-in user sees the same tools a key with
-     those scopes would.
-3. **Per-tool security schemes** (`securitySchemes` with `oauth2`) on every tool, and server-side token,
-   scope and audience checks on every call.
-4. **Tool metadata for review:** every tool keeps `title`, `readOnlyHint`, `destructiveHint` and
-   `openWorldHint` (scraping tools reach the open web, so `openWorldHint: true`), with read and write
-   actions in separate tools.
-
-The same OAuth endpoint also unlocks a Claude connector for claude.ai and the Claude apps: Anthropic's
-connector directory lists servers with OAuth (DCR or CIMD) or no auth, and treats a static bearer token as a
-private deployment only.
+A ChatGPT app needs a public HTTPS MCP endpoint that signs users in with OAuth 2.1 (or needs no
+authentication at all): ChatGPT cannot send a custom API key, and the submission portal's connection form does
+not accept API-key declarations. Scrawl has no public MCP endpoint yet, and its MCP access uses a per-request
+ApexAPI key. The same kind of endpoint would also allow a Claude connector for claude.ai and the Claude apps,
+since Anthropic's connector directory lists servers with OAuth (DCR or CIMD) or no auth.
 
 ## What would change in this repository
 
@@ -55,7 +25,7 @@ private deployment only.
 - Nothing changes in the skills: they already avoid hooks, commands and host-specific arguments, which the
   portal would strip or reject.
 
-## Submitting to OpenAI (after the server work)
+## Submitting to OpenAI (once such an endpoint exists)
 
 - An organization owner or a member with app-management rights, with identity verification.
 - Domain verification: serve the challenge token at `/.well-known/openai-apps-challenge` on the MCP host.
@@ -66,7 +36,7 @@ private deployment only.
 
 ## A future app with UI
 
-An MCP app adds interactive widgets to the same server; it is optional and builds on the work above. Widgets
+An MCP app adds interactive widgets to the same server; it is optional and needs such an endpoint first. Widgets
 that would help Scrawl users: an asset picker (choose which found files to download), a confirmation dialog
 for a billable asset job showing the quote, a crawl progress view, a dataset diff view, and a field table for
 dataset queries. What it would take:

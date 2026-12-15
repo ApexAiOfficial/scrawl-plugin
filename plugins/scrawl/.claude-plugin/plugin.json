@@ -25,7 +25,7 @@
     "mcp_url": {
       "type": "string",
       "title": "Scrawl MCP URL",
-      "description": "Scrawl's Streamable HTTP MCP endpoint for your account, ending in /mcp. Use https:// for any host that is not this machine. Default: a loopback address, because Scrawl's MCP server currently accepts only local connections.",
+      "description": "Scrawl's Streamable HTTP MCP endpoint for your account, ending in /mcp. Use https:// for any host that is not this machine. Default: a loopback address, because there is no hosted Scrawl MCP endpoint yet.",
       "default": "http://127.0.0.1:8000/mcp"
     },
     "base_url": {

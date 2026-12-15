@@ -18,7 +18,7 @@ version). We aim to acknowledge reports within a few days.
   sends it as a bearer token to the configured MCP URL every time Codex starts; switch the entry off if no
   Scrawl MCP endpoint answers there ([docs/codex.md](docs/codex.md)).
 - **Whatever answers at that URL receives the key.** The default, `http://127.0.0.1:8000/mcp`, is a
-  loopback address, because Scrawl's MCP server currently accepts only local connections. Set the MCP URL to
+  loopback address, because there is no hosted Scrawl MCP endpoint yet. Set the MCP URL to
   the endpoint ApexAi provides for your account; the setup skill asks you to confirm the account that
   `apex_scrapy_status` reports. Neither host refuses a plain `http://` URL to another machine, and Claude Code
   does not warn about one: use `https://` for any host but this machine (the setup skill checks the configured

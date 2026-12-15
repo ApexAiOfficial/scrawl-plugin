@@ -14,7 +14,7 @@ datasets, and answer questions with citations.
 | Release | `v0.1.5`, a Git tag and a GitHub release. Pre-1.0: see [Versioning and compatibility](#versioning-and-compatibility) |
 | Distribution | Installs from this GitHub repository, which is its own plugin marketplace for Claude Code and for Codex. It is not in Anthropic's or OpenAI's plugin directories, and not on npm or PyPI |
 | What it needs | Access to Scrawl: the endpoint and the API key ApexAi provides for your account. Scrawl's public hosted access is not open yet (there is no public sign-up or endpoint), so the plugin is useful only to someone ApexAi has already given access |
-| MCP connection | Scrawl's MCP server currently accepts only local (loopback) connections, which is why the plugin's default MCP URL is a loopback address. There is no hosted Scrawl MCP endpoint, so outside ApexAi's own environments the skills use the `scrawl` CLI |
+| MCP connection | There is no hosted Scrawl MCP endpoint yet, so the plugin's default MCP URL is a loopback address, and outside ApexAi's own environments the skills use the `scrawl` CLI |
 | ChatGPT | Not supported (see [Supported hosts](#supported-hosts)) |
 
 ApexAi's developer kits are listed at <https://apexaiofficial.com/apexsdk>, and Scrawl itself is described at
@@ -79,7 +79,7 @@ icon, and the license files.
 | Claude Code or the Codex CLI | Everything | Verified with Claude Code 2.1.282 and Codex CLI 0.157.1, the versions CI pins. No manifest declares a minimum version |
 | Read access to github.com | Installing and updating | The host clones this repository |
 | Access to Scrawl: the endpoint and the API key ApexAi provides for your account | Everything | Public hosted access is not open yet. See [API key scopes](#api-key-scopes) |
-| A Scrawl MCP endpoint the host can reach | The MCP tools | Scrawl's MCP server currently accepts only loopback connections, and there is no hosted MCP endpoint. Without one, use the CLI route |
+| A Scrawl MCP endpoint the host can reach | The MCP tools | There is no hosted Scrawl MCP endpoint yet. Without one, use the CLI route |
 | The `scrawl` CLI: Python 3.10 or later, and the Scrawl Python SDK installed from GitHub | Downloading files to disk, `scrawl doctor`, managing AI provider profiles, and whenever the MCP tools cannot reach Scrawl | Optional. See [Install the scrawl CLI](#install-the-scrawl-cli-optional) |
 | Your own AI provider profile, the `ai:use` scope, and AI features switched on by ApexAi | JSON scrapes, extract, dataset extraction and ask | These run on your AI provider account and spend your tokens. Creating or changing the profile needs the `ai:configure` scope. Markdown, links and HTML scrapes call no AI model |
 
@@ -189,7 +189,7 @@ Claude Code asks for these when you configure the plugin (`/plugin configure scr
 | Setting | Default | Stored in | Meaning |
 | --- | --- | --- | --- |
 | `api_key` (required, sensitive) | none | Claude Code's secure storage, never `settings.json`. On Linux this is a `.credentials.json` file in Claude Code's configuration directory, readable only by your user | Your Scrawl API key, sent only to `mcp_url` |
-| `mcp_url` | `http://127.0.0.1:8000/mcp` | `pluginConfigs` in `settings.json` | Scrawl's MCP endpoint for your account. The default is a loopback address, because Scrawl's MCP server currently accepts only local connections |
+| `mcp_url` | `http://127.0.0.1:8000/mcp` | `pluginConfigs` in `settings.json` | Scrawl's MCP endpoint for your account. The default is a loopback address, because there is no hosted Scrawl MCP endpoint yet |
 | `base_url` | `http://127.0.0.1:8088` | `pluginConfigs` in `settings.json` | Scrawl's ApexAPI base URL for your account. The skills use it to tell you which `SCRAWL_BASE_URL` to export for the CLI |
 
 - The MCP server is registered only once `api_key` is set. If you use only the CLI, leave the key unset and the
@@ -312,7 +312,7 @@ The skills reach Scrawl by two routes and use one per step:
 | | MCP tools | `scrawl` CLI |
 | --- | --- | --- |
 | Credentials | The key the host sends for the plugin | `SCRAWL_API_KEY` and `SCRAWL_BASE_URL` in your shell |
-| Where it works | Where the host can reach a Scrawl MCP endpoint (Scrawl's MCP server currently accepts only loopback connections) | Any machine that can reach Scrawl's ApexAPI endpoint |
+| Where it works | Where the host can reach a Scrawl MCP endpoint (there is no hosted one yet) | Any machine that can reach Scrawl's ApexAPI endpoint |
 | Only here | Listing crawl targets; reading an artifact's text without saving it; MCP resources for the dataset catalog | Writing downloaded files to disk, checked against the size and SHA-256 the server records; `scrawl doctor`; managing AI provider profiles |
 
 In Claude Code the MCP tools appear as `mcp__plugin_scrawl_scrawl__<tool>`, for example
