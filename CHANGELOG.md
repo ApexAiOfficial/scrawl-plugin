@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/). The version in
 `plugins/scrawl/.claude-plugin/plugin.json` and `plugins/scrawl/.codex-plugin/plugin.json` is the plugin's
 version in both hosts.
 
+## Unreleased
+
+### Changed
+- The documentation, the setup skill and the MCP URL setting's description say only that there is no hosted
+  Scrawl MCP endpoint yet, instead of describing how Scrawl's MCP server is bound or naming a Scrawl server
+  version. The defaults are unchanged.
+- `docs/chatgpt.md` states what ChatGPT needs and what would change in this repository, without a server work
+  list.
+
 ## 0.1.5 (2026-11-27)
 
 Matches the scrawl-sdk release it works with (Python and TypeScript 0.1.5).

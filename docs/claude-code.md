@@ -85,7 +85,7 @@ What Anthropic's platform-support documentation says about other surfaces (not t
 | Cowork | Skills only: Cowork ignores an MCP server that needs a setting without a default (the key) |
 
 A Claude connector for claude.ai needs a public HTTPS endpoint with OAuth sign-in, which Scrawl does not offer
-yet (see [chatgpt.md](chatgpt.md); the same server work enables both).
+yet (see [chatgpt.md](chatgpt.md); the same endpoint would serve both).
 
 ## Submitting to Anthropic's plugin directory
 

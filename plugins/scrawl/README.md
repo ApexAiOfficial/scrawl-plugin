@@ -10,8 +10,8 @@ scraping logic of its own; Scrawl does the fetching, under its own policies and 
 
 - Access to Scrawl: the endpoint and the API key ApexAi provides for your account. Scrawl's public hosted
   access is not open yet.
-- For the MCP tools: a Scrawl MCP endpoint the host can reach. Scrawl 0.8.0 accepts MCP connections only over
-  loopback, so the default MCP URL is `http://127.0.0.1:8000/mcp`; there is no hosted Scrawl MCP endpoint.
+- For the MCP tools: a Scrawl MCP endpoint the host can reach. There is no hosted Scrawl MCP
+  endpoint yet, so the default MCP URL is the loopback address `http://127.0.0.1:8000/mcp`.
 - Optionally, the `scrawl` command-line tool from the Scrawl Python SDK, which the skills use for downloads,
   the setup check, AI provider profiles, and whenever the MCP server is not connected.
 

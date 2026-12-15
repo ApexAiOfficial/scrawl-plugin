@@ -8,7 +8,7 @@ Scrawl's public hosted access is not open yet: there is no public endpoint or si
 
 | | Default | Why |
 | --- | --- | --- |
-| MCP URL | `http://127.0.0.1:8000/mcp` | A loopback address: Scrawl's MCP server currently accepts only local connections. There is no hosted Scrawl MCP endpoint |
+| MCP URL | `http://127.0.0.1:8000/mcp` | A loopback address: there is no hosted Scrawl MCP endpoint yet |
 | API base URL | `http://127.0.0.1:8088` | A loopback address, the same default as the `scrawl` CLI, which has no built-in remote default |
 
 Set them to the endpoints ApexAi provides for your account: in Claude Code with
@@ -19,7 +19,7 @@ answers there, leave the key unset in Claude Code, or switch the entry off in Co
 
 ## What Scrawl's MCP endpoint expects
 
-Scrawl 0.8.0 serves MCP over HTTP like this:
+Scrawl's MCP endpoint works like this:
 
 - **One route, `POST /mcp`**, stateless, answering with JSON. Other methods get 405, so a client's optional
   `GET` listen stream is simply declined.
@@ -30,9 +30,8 @@ Scrawl 0.8.0 serves MCP over HTTP like this:
 - **Scopes decide which tools a key sees.** `tools/list` returns only the tools the key's scopes allow
   (`scrape:write`, `jobs:read`, `artifacts:read`, `credits:read`, `ai:use`), and every call is checked again.
 - **A per-account request allowance** per minute answers 429 with `Retry-After`.
-- **Loopback only.** Scrawl's MCP server accepts connections only on `127.0.0.1`, `localhost` or `::1` and
-  refuses anything else, so it cannot be reached over a network. The CLI route, over Scrawl's HTTPS ApexAPI
-  endpoint, works from any machine that can reach that endpoint.
+- **No hosted endpoint yet.** Use the MCP endpoint ApexAi provides for your account, if it provides one.
+  The CLI route, over Scrawl's HTTPS ApexAPI endpoint, works from any machine that can reach that endpoint.
 
 ApexAi issues each key with the scopes its account needs and decides which optional features, such as asset
 extraction and AI features, are enabled; an MCP endpoint can also be limited to its read-only tools. Scrawl

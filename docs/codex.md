@@ -30,8 +30,7 @@ codex
 
 ## Point it at another endpoint
 
-The plugin connects to `http://127.0.0.1:8000/mcp`, a loopback address (Scrawl's MCP server currently accepts
-only local connections). Codex does not expand variables or plugin settings in a plugin's MCP URL, so to use
+The plugin connects to `http://127.0.0.1:8000/mcp`, a loopback address (there is no hosted Scrawl MCP endpoint yet). Codex does not expand variables or plugin settings in a plugin's MCP URL, so to use
 the MCP endpoint ApexAi provides for your account, define an MCP server named `scrawl` in your own
 configuration; it replaces the plugin's entry of the same name:
 

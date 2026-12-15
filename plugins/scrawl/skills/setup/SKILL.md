@@ -80,7 +80,7 @@ can leave the key unset; the MCP server then stays off. Its other settings:
 
 | Setting | Default | Change it when |
 | --- | --- | --- |
-| MCP URL | `http://127.0.0.1:8000/mcp` (a loopback address) | ApexAi provides another MCP endpoint for the user's account (an `https://` URL ending in `/mcp`). Scrawl 0.8.0 accepts MCP connections only over loopback; without a reachable endpoint, use the CLI route |
+| MCP URL | `http://127.0.0.1:8000/mcp` (a loopback address) | ApexAi provides another MCP endpoint for the user's account (an `https://` URL ending in `/mcp`). There is no hosted Scrawl MCP endpoint yet; without a reachable endpoint, use the CLI route |
 | API base URL | `http://127.0.0.1:8088` (a loopback address) | The CLI should use the ApexAPI endpoint ApexAi provides for the user's account |
 
 From a shell, non-secret settings can also be set with
@@ -149,7 +149,7 @@ scrawl ai providers test main                                  # exit 1 if the p
 scrawl ai providers usage --days 7
 ```
 
-Scrawl 0.8.0 accepts the providers `deepseek`, `openai`, `openrouter`, `groq`, `mistral`, `xai`, `anthropic`
+Scrawl accepts the providers `deepseek`, `openai`, `openrouter`, `groq`, `mistral`, `xai`, `anthropic`
 and `custom` (an OpenAI-compatible endpoint given with `--base-url`; Scrawl refuses it for hosted accounts). Pass
 `--model` with the model the user names. Only `deepseek` and `anthropic` have a server default (used when
 `--model` is omitted); for the others a missing model is refused with `invalid_request`. Never choose a model
@@ -173,7 +173,7 @@ for the user.
 | --- | --- | --- |
 | No Scrawl MCP tools in Claude Code | The API key is not set, so the server was not started | Configure the plugin (step 3) |
 | Some Scrawl MCP tools are missing | The key lacks their scope, or the MCP endpoint is limited to read-only tools | Use the CLI for that step, or ask ApexAi (support@apexaiofficial.com) for a key with the scope |
-| Connection refused at the MCP URL | Nothing listens there | Correct the URL to the MCP endpoint ApexAi provided. Scrawl 0.8.0 accepts MCP connections only over loopback; without a reachable endpoint, use the CLI route |
+| Connection refused at the MCP URL | Nothing listens there | Correct the URL to the MCP endpoint ApexAi provided. Without a reachable endpoint, use the CLI route |
 | 401 `invalid_token`, or the host asks for a sign-in | The key was refused | Set a valid key; Scrawl has no browser sign-in |
 | 403 `forbidden` (CLI exit 3) | The key lacks a scope | Ask ApexAi for a key with the scope (`scrape:write`, `jobs:read`, `artifacts:read`, `credits:read`, `ai:use`) |
 | CLI exit 3 with no key | `SCRAWL_API_KEY` is not in the environment | The user exports it and restarts the session |

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
+import sys
 
 import pytest
 from conftest import ROOT
@@ -27,6 +29,44 @@ def _published_files() -> list:
     return [ROOT / name for name in listed if (ROOT / name).is_file()]
 
 
+#: sha256 digests of the private names no published file may carry: the backend's package and distribution
+#: names and its repository's name. Digests, so this file does not spell them either.
+PRIVATE_NAMES = {
+    "a4cf3fff09feea726ad2d2db0a7006898b7e356eff911f07e5422fd59b3d6e4b",
+    "4f0b08d08dbea4d091d6106d6df82ac922d39614adeb649dd8a0613da3cb517f",
+    "dbb09758b91e21a9fff3745487cba774025f3d0b10767990d9ca656730ff35c1",
+    "b9d11124513d724f0baee07ea64e341695dd5df465b90e6dc26d6831359536ad",
+}
+#: sha256 digests of the private repositories (``owner/name``, lower case) no published file may link to.
+PRIVATE_REPOSITORIES = {"8909a2c321356cd23594a458e6881cea7dd0c18437c0b4ccc80feae3b1ba5e8b"}
+
+
+def _digest(name: str) -> str:
+    return hashlib.sha256(name.encode()).hexdigest()
+
+
+def _compound_names(text: str):
+    """Every run of two or more words joined by ``-`` or ``_`` in ``text``, lower case."""
+
+    for token in re.findall(r"[a-z0-9]+(?:[-_][a-z0-9]+)+", text.lower()):
+        parts = re.split(r"([-_])", token)
+        words, joins = parts[0::2], parts[1::2]
+        for start in range(len(words) - 1):
+            name = words[start]
+            for end in range(start + 1, len(words)):
+                name += joins[end - 1] + words[end]
+                yield name
+
+
+def _private_names(text: str) -> list:
+    found = [name for name in _compound_names(text) if _digest(name) in PRIVATE_NAMES]
+    for slug in re.findall(r"github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", text):
+        slug = slug.lower().removesuffix(".git")
+        if _digest(slug) in PRIVATE_REPOSITORIES:
+            found.append(slug)
+    return found
+
+
 FILES = [p for p in _published_files() if p.suffix in {".md", ".json", ".py", ".yml", ".yaml", ".svg", ""}
          and p.name not in ("mcp_tools.json", "LICENSE")]
 
@@ -37,12 +77,26 @@ def test_nothing_private(path) -> None:
     patterns = {
         "home directory": r"/home/[a-z]|/Users/[A-Za-z]|[A-Z]:\\Users\\",
         "internal decision id": r"\b(?:OD|ADR|BR)-\d|\bK\d{1,2}\b",
-        "backend package path": r"apexai_scrapy_" + r"bot",
         "private address": r"\badmin@",
     }
     for label, pattern in patterns.items():
         match = re.search(pattern, text)
         assert not match, f"{path.relative_to(ROOT)}: {label}: {match.group(0)!r}"
+    names = _private_names(text)
+    assert not names, f"{path.relative_to(ROOT)}: a private backend or repository name ({len(names)} found)"
+
+
+def test_the_private_name_check_finds_what_it_must(monkeypatch) -> None:
+    """The scanner finds a listed name inside a longer one and in a repository link (a public name
+    stands in for the private ones), and the lists hold sha256 digests only."""
+
+    assert all(re.fullmatch(r"[0-9a-f]{64}", d) for d in PRIVATE_NAMES | PRIVATE_REPOSITORIES)
+    monkeypatch.setattr(sys.modules[__name__], "PRIVATE_NAMES", {_digest("scrawl-plugin")})
+    monkeypatch.setattr(sys.modules[__name__], "PRIVATE_REPOSITORIES", {_digest("apexaiofficial/scrawl-plugin")})
+    assert _private_names("the apexai-scrawl-plugin-v2 build") == ["scrawl-plugin"]
+    assert _private_names("https://github.com/ApexAiOfficial/scrawl-plugin.git") == [
+        "scrawl-plugin", "apexaiofficial/scrawl-plugin"]
+    assert _private_names("the public scrawl-sdk and apex_scrapy_status") == []
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: str(p.relative_to(ROOT)))
