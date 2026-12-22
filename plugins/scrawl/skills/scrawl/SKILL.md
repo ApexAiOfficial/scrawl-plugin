@@ -36,14 +36,16 @@ skill.
 | List or revoke the account's API keys (they are created in Telegram) | `scrawl keys` | setup |
 | One page, or up to 20 pages, as Markdown, links or HTML | scrape, batch | scrape |
 | The list of pages on a site | map | map |
-| A whole site or catalog as a versioned dataset | crawl a configured crawl target | crawl |
+| A site, from a URL, as a versioned dataset | site crawl | crawl |
+| A configured spider or catalog entry as a versioned dataset | crawl a crawl target | crawl |
 | Specific fields as JSON (prices, names, contacts) | JSON scrape, extract, dataset extract | extract |
 | An answer with sources, from collected data | ask, search, fetch | ask |
 | Rows that match conditions, or what changed between two crawls | dataset query, fields, diff | datasets |
 | A page's images, documents or data files, or a job's raw files | assets, artifacts | downloads |
 
-A crawl runs one of the crawl targets the key may use; it does not take an arbitrary URL. To collect pages
-from a site that has no crawl target, map the site and scrape the relevant pages in batches of up to 20.
+A site crawl starts from any public URL and stays on its host: it reads robots.txt first and charges each page as a
+scrape, so `max_pages` is the most it can cost. A target crawl runs one of the crawl targets the key may use. For a
+few chosen pages without a dataset, map the site and scrape them in batches of up to 20.
 
 ## Cost, limits and quotas
 

@@ -5,9 +5,21 @@ and versions follow [Semantic Versioning](https://semver.org/). The version in
 `plugins/scrawl/.claude-plugin/plugin.json` and `plugins/scrawl/.codex-plugin/plugin.json` is the plugin's
 version in both hosts.
 
-## Unreleased
+## 0.1.6 (2026-12-22)
+
+Works with the Scrawl Python SDK 0.1.6 (the `scrawl` CLI). The matching TypeScript SDK is 0.1.7.
+
+### Fixed
+- The overview skill said that a crawl does not take a URL. It does: it now routes a URL to a site crawl, as the crawl
+  skill describes, and a configured spider or catalog entry to a target crawl.
+- The setup skill installed the CLI from `py-v0.1.3`, which has no site crawl, curation or local fetch, and
+  `docs/testing.md` installed `py-v0.1.1`, with which the tests fail. Both name the current release, as do the README's
+  version notes. A test now compares every version in the docs and the skills with the plugin's manifests.
+- The README's scope table lists `keys:manage`.
 
 ### Changed
+- The skills and CI use the scrawl CLI from scrawl-sdk `py-v0.1.6`, which refuses a redirect with a clear error and
+  never prints your API key, even when a server repeats it.
 - The documentation, the setup skill and the MCP URL setting's description say only that there is no hosted
   Scrawl MCP endpoint yet, instead of describing how Scrawl's MCP server is bound or naming a Scrawl server
   version. The defaults are unchanged.

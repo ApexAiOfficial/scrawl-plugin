@@ -40,6 +40,20 @@ def test_the_two_plugin_manifests_agree() -> None:
     assert f"## Unreleased: {claude['version']}" in changelog or f"## {claude['version']}" in changelog
 
 
+def test_every_version_in_the_docs_is_the_manifests_version() -> None:
+    """The plugin and the CLI it installs carry one version. An old one left in a guide installs a CLI the skills do
+    not match: py-v0.1.1 in docs/testing.md gave 20 failures."""
+    version = load_json(CLAUDE_MANIFEST)["version"]
+    files = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "plugins").rglob("*.md")),
+             ROOT / ".github" / "workflows" / "validate.yml"]
+    named = [(str(path.relative_to(ROOT)), found) for path in files for found in re.findall(
+        r"(?:\bpy-v|\bscrawl-plugin#v|--ref v|`v|\bscrawl |Plugin version \| `)(\d+\.\d+\.\d+)\b",
+        path.read_text(encoding="utf-8"))]
+    assert {"README.md", "docs/testing.md", "plugins/scrawl/skills/setup/SKILL.md",
+            ".github/workflows/validate.yml"} <= {name for name, _ in named}
+    assert [item for item in named if item[1] != version] == []
+
+
 def test_user_config_holds_the_key_as_a_required_secret_and_loopback_defaults() -> None:
     config = load_json(CLAUDE_MANIFEST)["userConfig"]
     assert set(config) == {"api_key", "mcp_url", "base_url"}
