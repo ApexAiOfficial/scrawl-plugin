@@ -101,12 +101,15 @@ def _error_table() -> dict[str, tuple[int | None, int]]:
 ERROR_TABLE = _error_table()
 
 
-class _FailingClient:
-    def __init__(self, exc: Exception) -> None:
-        self.exc = exc
+def _failing_client(exc: Exception):
+    """A real client, as the CLI expects, whose balance call raises EXC without a request."""
+    from scrawl import Scrawl
 
-    def credit_balance(self):
-        raise self.exc
+    class Failing(Scrawl):
+        def credit_balance(self):
+            raise exc
+
+    return Failing("synthetic-key-for-tests", base_url="https://scrawl.example")
 
 
 def test_the_error_table_is_complete() -> None:
@@ -126,7 +129,7 @@ def test_the_error_table_matches_the_real_cli(scrawl_cli, capsys, code: str) -> 
     exc = (error_for(status, body, request_id=None, retry_after=None) if status is not None
            else ScrawlError("refused", code=code))
     assert exc.code == code
-    assert scrawl_cli.main(["balance"], client=_FailingClient(exc)) == documented_exit
+    assert scrawl_cli.main(["balance"], client=_failing_client(exc)) == documented_exit
     assert f"[{code}]" in capsys.readouterr().err
 
 
