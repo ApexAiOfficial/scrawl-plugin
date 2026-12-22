@@ -62,6 +62,14 @@ def test_skills_are_portable_and_never_handle_secrets_inline(path) -> None:
         assert not re.search(r"\bexport SCRAWL_API_KEY\b", line), f"{path}: the user exports keys, not the agent"
 
 
+def test_the_overview_and_the_crawl_skill_agree_that_a_crawl_takes_a_url() -> None:
+    overview, crawl = (" ".join((SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8").split())
+                       for name in ("scrawl", "crawl"))
+    assert "apex_scrapy_crawl_site" in crawl and "site crawl** starts from a URL" in crawl
+    assert "| site crawl | crawl |" in overview and "A site crawl starts from any public URL" in overview
+    assert "does not take an arbitrary URL" not in overview
+
+
 def test_the_overview_covers_the_brief() -> None:
     body = without_code_blocks((SKILLS_DIR / "scrawl" / "SKILL.md").read_text(encoding="utf-8")).lower()
     for topic in ("scrape", "map", "batch", "crawl", "extract", "ask", "dataset", "assets", "browser",
