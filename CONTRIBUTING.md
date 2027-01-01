@@ -12,7 +12,7 @@ claude plugin validate --strict .
 claude plugin validate --strict ./plugins/scrawl
 ```
 
-They need no Scrawl address and no key. [docs/testing.md](docs/testing.md) says what each one proves.
+They need no Scrawl address and no key. [docs/testing.md](docs/testing.md) explains what the tests prove.
 
 ## Rules of the road
 
