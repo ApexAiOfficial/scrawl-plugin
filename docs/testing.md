@@ -77,7 +77,7 @@ above; each needs its own Claude or Codex sign-in.
 export CLAUDE_CONFIG_DIR="$work/claude"
 claude plugin install scrawl@apexai-scrawl --config mcp_url=http://127.0.0.1:8000/mcp
 claude                                            # then: /plugin configure scrawl@apexai-scrawl (masked key)
-claude mcp get plugin:scrawl:scrawl               # Status: connected
+claude mcp get plugin:scrawl:scrawl               # Status: Connected
 claude -p "Use Scrawl to scrape https://lab.test/ and summarise it" \
   --allowedTools "mcp__plugin_scrawl_scrawl__apex_scrapy_scrape_url,mcp__plugin_scrawl_scrawl__apex_scrapy_scrape_result"
 ```
@@ -85,10 +85,15 @@ claude -p "Use Scrawl to scrape https://lab.test/ and summarise it" \
 **Codex**
 
 ```bash
-export CODEX_HOME="$work/codex" SCRAWL_API_KEY=...   # the test key
-codex mcp add scrawl --url http://127.0.0.1:8000/mcp --bearer-token-env-var SCRAWL_API_KEY   # only if not the default
-codex exec "Use Scrawl to map https://lab.test/ and list its sections"
+export CODEX_HOME="$work/codex"
+read -rs SCRAWL_API_KEY && export SCRAWL_API_KEY   # paste the test key; it is not echoed or saved in history
+codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"' \
+  "Use Scrawl to map https://lab.test/ and list its sections"
 ```
+
+`codex exec` cannot ask for approval, so the flag approves the Scrawl tools for this run. For a server at another
+address, see [codex.md](codex.md#point-it-at-another-endpoint); the flag is then
+`mcp_servers.scrawl.default_tools_approval_mode="approve"`.
 
 **The CLI route** (both hosts): export `SCRAWL_BASE_URL` and `SCRAWL_API_KEY` before starting the agent, then
 ask for a download, for example "download the images from https://lab.test/gallery with Scrawl".

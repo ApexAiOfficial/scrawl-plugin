@@ -30,8 +30,11 @@ version). We aim to acknowledge reports within a few days.
   files or settings. Downloaded files are never to be run.
 - **Keys stay out of the conversation.** The skills never ask for a key in chat, never put one on a command
   line and never print one. The `scrawl` CLI reads its key only from the environment.
-- **Changes that matter are confirmed.** Billable asset jobs are quoted first; rolling back a dataset,
-  quarantining records and cancelling jobs need the user's agreement.
+- **The skills ask before changes that matter.** Billable asset jobs are quoted first; rolling back or curating a
+  dataset, quarantining records, cancelling jobs and revoking API keys need the user's agreement. These are
+  instructions to the agent: what it can do is decided by the key's scopes and by the host's own approval prompts.
+  Codex does not prompt for two of these changes unless you tell it to
+  ([docs/codex.md](docs/codex.md#changes-codex-makes-without-asking)).
 
 ## Scope
 

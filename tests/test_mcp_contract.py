@@ -183,3 +183,17 @@ def test_the_endpoint_lists_name_the_page_a_local_fetch_contacts(path) -> None:
     """``scrawl local-fetch`` is the one command that contacts a host other than Scrawl's."""
     section = re.search(r"^## Endpoints.*?(?=^## |\Z)", path.read_text(encoding="utf-8"), re.M | re.S)
     assert section and "`scrawl local-fetch`" in section.group(0)
+
+
+def test_the_codex_guide_names_every_change_codex_makes_without_asking() -> None:
+    """Codex asks before a tool that is marked destructive, or that is neither read-only nor closed-world. The guide
+    lists the other tools that change something; a contract that marks one differently must change the guide too."""
+    unasked = {name for name, tool in TOOLS.items() if not any(
+        tool["annotations"][hint] for hint in ("readOnlyHint", "destructiveHint", "openWorldHint"))}
+    unasked.discard("apex_scrapy_version")                        # only reports a version
+    guide = (ROOT / "docs" / "codex.md").read_text(encoding="utf-8")
+    section = re.search(r"^## Changes Codex makes without asking\n.*?(?=^## )", guide, re.M | re.S)
+    assert section and set(TOOL_WORD.findall(section.group(0))) == unasked
+    for name in unasked:
+        assert (f'[plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.tools.{name}]\napproval_mode = "prompt"'
+                in section.group(0)), name

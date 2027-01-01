@@ -87,3 +87,21 @@ def test_the_cli_is_never_installed_from_an_unowned_package_name(path) -> None:
     text = path.read_text(encoding="utf-8")
     match = re.search(r"\bpipx? install (?:-\S+ )*[\"']?scrawl(?:-sdk)?(?:[\"'\s`]|$)", text, re.M)
     assert not match, f"{path.relative_to(ROOT)}: {match.group(0)!r}"
+
+
+DOCS = [p for p in FILES if p.suffix == ".md" and p.name != "CHANGELOG.md"]
+
+
+@pytest.mark.parametrize("path", DOCS, ids=lambda p: str(p.relative_to(ROOT)))
+def test_no_guide_puts_a_key_on_a_command_line(path) -> None:
+    """``read -rs`` keeps a key out of the shell history; ``export SCRAWL_API_KEY=...`` does not."""
+    text = path.read_text(encoding="utf-8")
+    assert not re.search(r"\bSCRAWL_(?:AI_)?API_KEY=(?:\.\.\.|…|<)", text), path.relative_to(ROOT)
+
+
+@pytest.mark.parametrize("path", DOCS, ids=lambda p: str(p.relative_to(ROOT)))
+def test_every_codex_exec_example_approves_the_plugins_tools(path) -> None:
+    """Nobody can approve a call in ``codex exec``, and Codex refuses an ``mcp_servers.scrawl`` override that has no
+    URL: the setting of a plugin's server is under ``plugins``."""
+    for line in re.findall(r"^codex exec .+(?:\n  .+)*", path.read_text(encoding="utf-8"), re.M):
+        assert '-c \'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"\'' in line

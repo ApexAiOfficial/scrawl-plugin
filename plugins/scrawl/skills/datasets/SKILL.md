@@ -60,7 +60,8 @@ with the cursor only when asked.
 
 ## Change a dataset (ask first)
 
-These change what the user and their tools see. Explain the effect and get a clear yes before running them.
+These change what the user and their tools see. Explain the effect and get a clear yes before running them, each
+time: the host may not ask (Codex runs activation and curation without a prompt of its own).
 
 | Action | MCP tool | CLI |
 | --- | --- | --- |

@@ -25,7 +25,9 @@ Claude Code asks for these when you enable the plugin (`/plugin configure scrawl
 | `mcp_url` | `http://127.0.0.1:8000/mcp` | Scrawl's MCP endpoint for your account |
 | `base_url` | `http://127.0.0.1:8088` | Scrawl's API base URL for your account, shown to the skills for the `scrawl` CLI |
 
-Codex has no plugin settings dialog; the Codex guide in the repository explains its configuration.
+Codex has no plugin settings dialog; the Codex guide in the repository explains its configuration. Codex can
+activate a dataset version and curate a dataset without asking you first; the guide has the setting that makes it
+ask.
 
 ## Skills
 

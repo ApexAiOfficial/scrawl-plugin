@@ -18,11 +18,11 @@ server. It ignores the Claude Code files.
 ## Give Codex your key
 
 The plugin's MCP server sends the key from the `SCRAWL_API_KEY` environment variable as a bearer token.
-Export it in the environment Codex starts from (your shell profile, or the environment of the IDE or app),
-then start Codex:
+Set it in the environment Codex starts from, then start Codex from the same shell (the IDE extension and the app
+read their own environment):
 
 ```bash
-export SCRAWL_API_KEY=...            # your Scrawl API key; keep it out of shared files and transcripts
+read -rs SCRAWL_API_KEY && export SCRAWL_API_KEY   # paste the key; it is not echoed or saved in history
 codex
 ```
 
@@ -30,8 +30,8 @@ codex
 
 ## Point it at another endpoint
 
-The plugin connects to `http://127.0.0.1:8000/mcp`, a loopback address (there is no hosted Scrawl MCP endpoint yet). Codex does not expand variables or plugin settings in a plugin's MCP URL, so to use
-the MCP endpoint ApexAi provides for your account, define an MCP server named `scrawl` in your own
+The plugin connects to `http://127.0.0.1:8000/mcp`, a loopback address (there is no hosted Scrawl MCP endpoint
+yet). Codex does not expand variables or plugin settings in a plugin's MCP URL, so to use the MCP endpoint ApexAi provides for your account, define an MCP server named `scrawl` in your own
 configuration; it replaces the plugin's entry of the same name:
 
 ```bash
@@ -72,8 +72,9 @@ CLI. Remove the entry to switch the server back on.
 
 ## The CLI route
 
-The skills use the `scrawl` CLI for downloads, the setup check, AI provider profiles, and whenever Scrawl's MCP
-endpoint is not reachable. It reads `SCRAWL_BASE_URL` and `SCRAWL_API_KEY` from the same environment:
+The skills use the `scrawl` CLI for downloads, the setup check, your proxy, AI provider profiles, API keys, and
+whenever Scrawl's MCP endpoint is not reachable. It reads `SCRAWL_BASE_URL` and `SCRAWL_API_KEY` from the same
+environment:
 
 ```bash
 export SCRAWL_BASE_URL=https://scrawl.example   # the ApexAPI endpoint ApexAi provides for your account
@@ -82,14 +83,44 @@ scrawl doctor
 
 Codex runs commands in its sandbox; allow network access for `scrawl` commands when Codex asks.
 
+## Changes Codex makes without asking
+
+Codex decides from a tool's own annotations whether to ask you before it calls the tool. It asks before a scrape, a
+crawl, a cancellation or a quarantine. Two tools that change a dataset carry no annotation that makes Codex ask, so
+it can run them without a prompt, in a session and in `codex exec`:
+
+- `apex_scrapy_activate_dataset_version` changes which version of a dataset queries, search and ask read.
+- `apex_scrapy_curate_dataset` publishes a new version without some records, without duplicates, or with its pages
+  rendered again.
+
+Neither deletes a version: you can activate the earlier one again. The datasets skill tells the agent to get your
+yes first, but that is an instruction to the agent, not a control. To have Codex ask every time, add this to
+`config.toml` in your Codex home:
+
+```toml
+[plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.tools.apex_scrapy_activate_dataset_version]
+approval_mode = "prompt"
+
+[plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.tools.apex_scrapy_curate_dataset]
+approval_mode = "prompt"
+```
+
+If you defined your own `[mcp_servers.scrawl]` entry, put the same setting under it instead, for example
+`[mcp_servers.scrawl.tools.apex_scrapy_curate_dataset]`. A key without the `scrape:write` scope can do neither.
+
 ## Scripted runs (`codex exec`)
 
-`codex exec` has nobody to approve an MCP tool call. In our tests with Codex 0.157.1, a run that had not
-pre-approved the Scrawl tools made no call that reached the server. Approve them for that run only:
+`codex exec` has nobody to approve an MCP tool call, so a call that needs approval, such as a scrape, is not made.
+Approve the Scrawl tools for that run only:
 
 ```bash
-codex exec -c mcp_servers.scrawl.default_tools_approval_mode="approve" "Scrape https://docs.example/ with Scrawl"
+codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"' \
+  "Scrape https://docs.example/ with Scrawl"
 ```
+
+If you defined your own `[mcp_servers.scrawl]` entry, the setting is
+`mcp_servers.scrawl.default_tools_approval_mode="approve"`. Without such an entry Codex refuses that form with
+`invalid transport`.
 
 Every Scrawl tool then runs without asking, under the key in `SCRAWL_API_KEY`, so give a scripted run a key
 with only the scopes it needs. The same setting in `config.toml` applies to every session, interactive ones

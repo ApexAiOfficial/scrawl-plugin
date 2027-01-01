@@ -43,7 +43,7 @@ and use a plain scrape instead.
 ```bash
 claude mcp get plugin:scrawl:scrawl     # Claude Code: URL, header (redacted), status
 codex mcp list --json                   # Codex: URL and "auth_status": "bearer_token"
-scrawl doctor                           # the CLI route: base URL, TLS, reachability, key
+scrawl doctor                           # the CLI route: base URL, TLS, reachability, key, proxy
 ```
 
 A refused connection means nothing listens at the URL. A 401 means the key is missing or not accepted.
@@ -55,7 +55,7 @@ your account:
 
 ```bash
 export SCRAWL_BASE_URL=https://scrawl.example   # the ApexAPI endpoint ApexAi provides for your account
-export SCRAWL_API_KEY=...
+read -rs SCRAWL_API_KEY && export SCRAWL_API_KEY   # paste the key; it is not echoed or saved in history
 scrawl doctor
 ```
 
