@@ -37,7 +37,19 @@ Read this when a Scrawl MCP tool or `scrawl` command fails. The same server code
 | `browser_unavailable` | 503 | 5 | Browser rendering is not available | Scrape with the static engine instead |
 | `render_not_supported` | none | 5 | Raised by the CLI: `--browser` was asked for, but another engine rendered the result | Scrawl did not render it in a browser; use a plain scrape |
 | `redirect_refused` | none | 5 | Raised by the CLI: the endpoint answered with a redirect, which is never followed, so the key goes to no other address | The user sets `SCRAWL_BASE_URL` to the API's final address |
-| `link_local_refused` | none | 5 | Raised by `scrawl local-fetch`: the address is link-local or a cloud-metadata address | Do not fetch it (scrape skill) |
+
+Codes `scrawl local-fetch` reports itself (exit 5). Nothing was sent to Scrawl:
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `link_local_refused` | The address is link-local or a cloud-metadata address | Do not fetch it (scrape skill) |
+| `robots_disallowed` | robots.txt disallows the page | Tell the user; only they can take that responsibility (scrape skill) |
+| `robots_unavailable` | robots.txt could not be read: it answered 429 or a server error, or redirected too often | Try later |
+| `insecure_redirect` | The page redirects from https to http | Tell the user; it is not followed |
+| `too_many_redirects` | More redirects than `--max-redirects` (default 5) | Ask the user for the final URL |
+| `fetch_timeout`, `fetch_failed` | The page did not answer in time, or could not be fetched | Check the URL; try later |
+| `empty_body` | The page answered with no body | Nothing to render |
+| `payload_too_large` | The page is larger than `--max-bytes` or Scrawl's limit | Tell the user |
 
 Codes only the MCP server reports:
 

@@ -188,10 +188,15 @@ def test_the_error_table_matches_the_real_cli(scrawl_cli, capsys, code: str) -> 
 
 def test_the_error_reference_covers_every_code(scrawl_cli) -> None:
     """Every code in the SDK's copy of the error catalogue, and the codes only the SDK raises, is explained."""
-    from scrawl import ErrorCode
+    import inspect
+
+    from scrawl import ErrorCode, _local_fetch
 
     documented = set(re.findall(r"`([a-z_]+)`", ERRORS_MD.read_text(encoding="utf-8")))
-    codes = {code.value for code in ErrorCode} | {"redirect_refused", "link_local_refused"}
+    local = set(re.findall(r'(?:_refuse\(|code=)"([a-z_]+)"', inspect.getsource(_local_fetch)))
+    assert "link_local_refused" in local
+    local.remove("cross_origin_redirect")          # only for a program's own HTTP client, never the CLI
+    codes = {code.value for code in ErrorCode} | {"redirect_refused"} | local
     assert codes - documented == set()
 
 
