@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 
@@ -100,8 +101,14 @@ def test_no_guide_puts_a_key_on_a_command_line(path) -> None:
 
 
 @pytest.mark.parametrize("path", DOCS, ids=lambda p: str(p.relative_to(ROOT)))
-def test_every_codex_exec_example_approves_the_plugins_tools(path) -> None:
+def test_every_codex_exec_example_approves_one_tool_of_the_plugin(path) -> None:
     """Nobody can approve a call in ``codex exec``, and Codex refuses an ``mcp_servers.scrawl`` override that has no
-    URL: the setting of a plugin's server is under ``plugins``."""
-    for line in re.findall(r"^codex exec .+(?:\n  .+)*", path.read_text(encoding="utf-8"), re.M):
-        assert '-c \'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"\'' in line
+    URL: the setting of a plugin's server is under ``plugins``. An example approves the tool it needs, never all."""
+    tools = {tool["name"] for tool in json.loads((ROOT / "contracts" / "mcp_tools.json").read_text(encoding="utf-8"))}
+    examples = re.findall(r"^codex exec .+(?:\n  .+)*", path.read_text(encoding="utf-8"), re.M)
+    assert examples or path.name not in ("codex.md", "testing.md")
+    for line in examples:
+        approved = re.findall(
+            r"""-c 'plugins\."scrawl@apexai-scrawl"\.mcp_servers\.scrawl\.tools\.(\w+)\.approval_mode="approve"'""", line)
+        assert len(approved) == 1 and set(approved) <= tools
+        assert "default_tools_approval_mode" not in line

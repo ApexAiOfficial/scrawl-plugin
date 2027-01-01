@@ -29,8 +29,8 @@ Read this when a Scrawl MCP tool or `scrawl` command fails. The same server code
 | `rate_limited` | 429 | 5 | Too many requests: per API key on ApexAPI (the CLI), per account on MCP | MCP: wait the Retry-After seconds, then retry once. CLI: a wait up to 60 s was already retried; a longer one is raised at once with its Retry-After: tell the user when to try again |
 | `ai_daily_budget_exceeded` | 429 | 5 | The user's daily AI token budget on Scrawl is used up; it resets at 00:00 UTC | Tell the user when it resets (the Retry-After seconds); do not retry before |
 | `too_many_active_jobs` | 429 | 5 | The account already has its maximum of running or queued jobs; or, for a browser render, the renderer is busy (the `Fix:` text says so) | Wait for a job to finish, or cancel one with the user's agreement; a busy renderer: retry in a few seconds |
-| `internal_error` | 500 | 5 | Unexpected server failure, possibly after work started | List the jobs first: the work may be running. Start it again only if it is not there, and report the error with the request ID |
-| `submission_failed` | 500 | 5 | An earlier submit with this idempotency key failed, possibly after work started | List the jobs; submit again only if the work is not there |
+| `internal_error` | 500 | 5 | Unexpected server failure, possibly after work started | List the jobs: if the work is there, follow it. If it is not, that proves nothing (one list shows at most 100): report the error with the request ID, and start the work again only if the user says so, because it may be charged twice |
+| `submission_failed` | 500 | 5 | An earlier submit with this idempotency key failed, possibly after work started | List the jobs and follow the work if it is there; otherwise as for `internal_error`: submit again only if the user says so |
 | `ai_auth`, `ai_quota`, `ai_rate_limited`, `ai_refused`, `ai_timeout`, `ai_unavailable`, `ai_bad_request`, `ai_context_overflow`, `ai_malformed_output`, `ai_endpoint_forbidden`, `ai_unsupported`, `ai_provider_error` | 502 | 5 | The user's own AI provider failed (`ai_unsupported`: the profile's model or endpoint does not support tool calls) | Report which (key, quota, limit, refusal, model, size); the user fixes the AI profile (setup skill) |
 | `ai_kill_switch_engaged` | 503 | 5 | ApexAi has switched AI features off; no call reaches the AI provider. Profiles can still be listed and removed | Tell the user; only ApexAi can switch them on |
 | `unavailable` | 503 | 5 | Something the operation needs is switched off, not configured or not running, for example AI features (`apex_scrapy_ai_status` reports `enabled` false) | Tell the user. Try again only when the message says to; AI features only ApexAi can turn on |
@@ -55,7 +55,7 @@ Codes only the MCP server reports:
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `internal` | A tool failed unexpectedly, possibly after it started work | List the jobs first; start the work again only if it is not there |
+| `internal` | A tool failed unexpectedly, possibly after it started work | As for `internal_error`: list the jobs, and start the work again only if the user says so |
 | `key_revoked` | The key was revoked | The user sets an active key |
 | `listen_expired` | A listen stream reached its lifetime | The host listens again |
 | `too_many_streams` | The account holds the maximum number of open listen streams | Close one first, for example another session that uses Scrawl |
@@ -86,7 +86,7 @@ job, which may be charged again, so ask the user first.
 | `preflight_denied` | Scrawl's destination policy refused the page before any fetch | No |
 | `robots_disallowed` | The site's robots.txt refused the page | No |
 | `settlement_failed` | The job's charge could not be settled or confirmed | Not before reading `failure_reason`, which says whether anything was charged |
-| `internal_error` | Unexpected server failure | Not before checking the job list; report it |
+| `internal_error` | Unexpected server failure | Only if the user says so, after checking the job list; report it |
 
 An AI step that failed carries one of the `ai_*` codes above.
 

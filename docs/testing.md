@@ -87,13 +87,13 @@ claude -p "Use Scrawl to scrape https://lab.test/ and summarise it" \
 ```bash
 export CODEX_HOME="$work/codex"
 read -rs SCRAWL_API_KEY && export SCRAWL_API_KEY   # paste the test key; it is not echoed or saved in history
-codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"' \
+codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.tools.apex_scrapy_map_url.approval_mode="approve"' \
   "Use Scrawl to map https://lab.test/ and list its sections"
 ```
 
-`codex exec` cannot ask for approval, so the flag approves the Scrawl tools for this run. For a server at another
+`codex exec` cannot ask for approval, so the flag approves the map tool for this run. For a server at another
 address, see [codex.md](codex.md#point-it-at-another-endpoint); the flag is then
-`mcp_servers.scrawl.default_tools_approval_mode="approve"`.
+`mcp_servers.scrawl.tools.apex_scrapy_map_url.approval_mode="approve"`.
 
 **The CLI route** (both hosts): export `SCRAWL_BASE_URL` and `SCRAWL_API_KEY` before starting the agent, then
 ask for a download, for example "download the images from https://lab.test/gallery with Scrawl".

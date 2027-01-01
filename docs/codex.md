@@ -111,19 +111,21 @@ If you defined your own `[mcp_servers.scrawl]` entry, put the same setting under
 ## Scripted runs (`codex exec`)
 
 `codex exec` has nobody to approve an MCP tool call, so a call that needs approval, such as a scrape, is not made.
-Approve the Scrawl tools for that run only:
+Approve the tool that the run needs, for that run only:
 
 ```bash
-codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.default_tools_approval_mode="approve"' \
+codex exec -c 'plugins."scrawl@apexai-scrawl".mcp_servers.scrawl.tools.apex_scrapy_scrape_url.approval_mode="approve"' \
   "Scrape https://docs.example/ with Scrawl"
 ```
 
 If you defined your own `[mcp_servers.scrawl]` entry, the setting is
-`mcp_servers.scrawl.default_tools_approval_mode="approve"`. Without such an entry Codex refuses that form with
-`invalid transport`.
+`mcp_servers.scrawl.tools.apex_scrapy_scrape_url.approval_mode="approve"`. Without such an entry Codex refuses that
+form with `invalid transport`.
 
-Every Scrawl tool then runs without asking, under the key in `SCRAWL_API_KEY`, so give a scripted run a key
-with only the scopes it needs. The same setting in `config.toml` applies to every session, interactive ones
+Repeat `-c` for each further tool that needs approval, such as `apex_scrapy_map_url`. Tools that only read need none.
+`default_tools_approval_mode="approve"`, in place of `tools.<tool>.approval_mode`, approves every Scrawl tool at once:
+then nothing asks before a crawl, a cancellation or any other job that is charged. Either way, give a scripted run a
+key with only the scopes it needs. The same settings in `config.toml` apply to every session, interactive ones
 included; prefer the per-run flag.
 
 ## Skills

@@ -24,11 +24,11 @@ version numbers.
 ### Fixed
 - The README said that this is not the plugin listed on apexaiofficial.com/plugins. It is.
 - The `codex exec` example was refused with `invalid transport` unless you had defined your own server entry. It now
-  uses the setting for a plugin's server.
+  uses the setting for a plugin's server, and approves only the tool it needs instead of every Scrawl tool.
 - The setup skill said that managing AI provider profiles needs `ai:use`; it needs `ai:configure`. It also called a
   proxy that has not passed its test a warning: `scrawl doctor` exits 3.
 - The error reference said to retry after `internal_error`, `internal` and `unavailable`. Work may already have started,
-  so it now says to check the job list first, or to follow the message.
+  so it now says to check the job list, and to start the work again only if the user says so, or to follow the message.
 - The endpoint lists said that the CLI connects only to Scrawl. `scrawl local-fetch` also contacts the page you name.
 - The Codex, connecting and testing guides read the key with `read -rs`, so it does not stay in the shell history.
 - The proxy pool reference points at the charging rule where it is, and the crawl skill writes job states in lower

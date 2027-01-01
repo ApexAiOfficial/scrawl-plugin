@@ -226,7 +226,7 @@ key from the `SCRAWL_API_KEY` environment variable that Codex started with.
 - **Changes without a prompt.** Codex can activate a dataset version and curate a dataset without asking you first.
   [docs/codex.md](docs/codex.md#changes-codex-makes-without-asking) has the setting that makes it ask.
 - **Scripted runs.** `codex exec` cannot ask you to approve a tool call; see
-  [docs/codex.md](docs/codex.md#scripted-runs-codex-exec) for approving the Scrawl tools for a single run.
+  [docs/codex.md](docs/codex.md#scripted-runs-codex-exec) for approving the tools a single run needs.
 
 ### CLI settings
 

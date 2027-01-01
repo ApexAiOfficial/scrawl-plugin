@@ -201,7 +201,8 @@ def test_the_error_reference_covers_every_code(scrawl_cli) -> None:
 
 
 def _advises_a_retry(text: str) -> bool:
-    return re.search(r"\bretry (?:once|later|after|when|in a)|\bsend it again\b", text, re.I) is not None
+    again = r"\b(?:send|start|submit) (?:it |the work )?again\b(?! only if the user says so)"
+    return re.search(r"\bretry (?:once|later|after|when|in a)|" + again, text, re.I) is not None
 
 
 def test_no_retry_is_advised_for_a_code_that_is_not_retryable(scrawl_cli) -> None:
@@ -215,6 +216,8 @@ def test_no_retry_is_advised_for_a_code_that_is_not_retryable(scrawl_cli) -> Non
             advice += [(code, line) for code in codes if RETRYABLE.get(code) is False and _advises_a_retry(line)]
     assert advice == []
     assert _advises_a_retry("Retry once; then report it") and not _advises_a_retry("Never retry it")
+    assert _advises_a_retry("Start it again only if it is not there")
+    assert not _advises_a_retry("start the work again only if the user says so")
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: str(p.relative_to(ROOT)))
