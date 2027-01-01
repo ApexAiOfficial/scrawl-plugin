@@ -10,7 +10,6 @@
     "repository": "https://github.com/ApexAiOfficial/scrawl-sdk",
     "path": "contracts/mcp_tools.json",
     "contract_digest": "sha256:82f0f7c18a3c44d38ff7c74594fa73af898dfedde04933921f3dec7b6cdfdde5",
-    "backend_version": "unknown",
-    "synced": "2026-11-26"
+    "synced": "2027-01-01"
   }
 }
