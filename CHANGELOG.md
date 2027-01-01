@@ -11,9 +11,9 @@ Works with the Scrawl Python SDK 0.1.7 (the `scrawl` CLI). The skills and the MC
 
 ### Security
 - The setup skill, the guides and CI use the `scrawl` CLI from scrawl-sdk `py-v0.1.7`. When a server's answer repeats
-  the proxy password or the AI provider key you gave it, `scrawl proxy` and `scrawl ai` now print `***` in its place.
-  With an older CLI the secret could appear in the terminal, and so in the conversation with your agent. To replace
-  an installed CLI: `pipx install --force "git+https://github.com/ApexAiOfficial/scrawl-sdk@py-v0.1.7#subdirectory=python"`.
+  the proxy password or the AI provider key that the same command sent, `scrawl proxy` and `scrawl ai` now print `***`
+  in its place. With an older CLI the secret could appear in the terminal, and so in the conversation with your agent.
+  To replace an installed CLI: `pipx install --force "git+https://github.com/ApexAiOfficial/scrawl-sdk@py-v0.1.7#subdirectory=python"`.
 
 ## 0.1.7 (2027-01-01)
 
