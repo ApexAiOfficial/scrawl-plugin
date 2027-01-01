@@ -19,8 +19,9 @@ as JSON, use the **extract** skill instead; for a site's page list, the **map** 
 | Several formats | `apex_scrapy_scrape_url(url, formats)` with formats `["markdown", "links"]` | `scrawl scrape 'https://shop.example' --format markdown --format links` |
 | Still running | `apex_scrapy_scrape_result(job_id, wait_seconds)` | `scrawl result job_123 --wait 60` |
 
-- `formats` takes `markdown` (default), `links`, `html` and `json`. Leave `json` to the extract skill: it
-  calls the user's AI provider.
+- `formats` takes `markdown` (default), `links`, `html`, `json` and `metadata`. Leave `json` to the extract skill:
+  it calls the user's AI provider. `metadata` is the page's embedded data (JSON-LD, Microdata, RDFa, OpenGraph, meta
+  tags), read without a model; only the MCP tools offer it, not the CLI's `--format`.
 - The MCP call waits up to `wait_seconds` (at most 60; default 30) and then returns `status` pending with a
   `job_id`. Follow up with `apex_scrapy_scrape_result`, passing `wait_seconds` 60: its default is 0, which
   returns at once and invites a tight polling loop. A few calls are normal for a slow page.
@@ -48,8 +49,8 @@ always the whole page's. `apex_scrapy_scrape_url(url, include_tags, exclude_tags
 does a batch.
 
 **A page fetched on the user's side.** When the page must come from the user's own machine (behind their login or
-network, or a site that refuses Scrawl's proxy), fetch it there and have Scrawl only render it; Scrawl fetches
-nothing.
+network, or a site that refuses the user's proxy), fetch it there and have Scrawl only render it; Scrawl fetches
+nothing, and the render is charged as one scrape.
 
 | Step | MCP tool | CLI |
 | --- | --- | --- |
@@ -58,6 +59,7 @@ nothing.
 
 - `scrawl local-fetch` honours robots.txt unless `--ignore-robots` is given. Only add it when the user takes that
   responsibility explicitly.
+- Over MCP a body can be about 750 KiB at most; use the CLI for a larger page.
 - The result says `origin` `client_fetched` and `url_verified` false. The URL, status and type are the client's
   claims, so say so when you report it.
 - Local fetch reaches what the user's machine can reach (their intranet, localhost) and sends what it gets to
@@ -108,7 +110,7 @@ rendered it. Browser rendering is available only where ApexAi has enabled it:
 
 | Result | Meaning | Do |
 | --- | --- | --- |
-| Status failed (CLI exit 1) | The page could not be scraped; `error_code` says why (`fetch_failed`, `preflight_denied`, `job_timeout`) | Report the reason. Do not retry a `preflight_denied` page: policy blocks it |
+| Status failed (CLI exit 1) | The page could not be scraped; `error_code` says why (`fetch_failed`, `preflight_denied`, `robots_disallowed`, `job_timeout`) | Report the reason. Do not retry a `preflight_denied` or `robots_disallowed` page: policy or the site's robots.txt blocks it |
 | Pending (CLI exit 4) | Still running at the deadline | Follow up with the job ID as above |
 | `too_many_active_jobs` (CLI exit 5) | The account's job limit is reached, or the browser renderer is busy | Wait for a job to finish, then continue; a busy renderer: retry in a few seconds |
 | `rate_limited` (CLI exit 5) | Too many requests a minute (per API key on ApexAPI, per account on MCP) | MCP: wait the Retry-After seconds. CLI: a wait up to 60 s was already retried; a longer one is reported with its Retry-After: tell the user when to try again |

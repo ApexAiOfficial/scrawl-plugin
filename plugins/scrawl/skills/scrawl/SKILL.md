@@ -19,7 +19,8 @@ runs crawls into versioned datasets that can be queried, diffed, searched and as
 Prefer the MCP tools when the Scrawl MCP server is connected (its tools are available in this session): no
 local install, structured results, and the key never passes through the shell. Use the CLI when the MCP
 server is not connected, and for the work only the CLI does: writing downloaded files to disk, the setup
-check (`scrawl doctor`), and managing the user's AI provider profiles. Use one route per step.
+check (`scrawl doctor`), fetching a page from the user's machine, and managing the user's proxy, AI provider
+profiles and API keys. Use one route per step.
 
 The MCP server lists only the tools the key's scopes allow, and it can be limited to read-only tools.
 When the tool a step needs is missing while other Scrawl tools are listed, use the CLI for that step (it checks
@@ -35,12 +36,14 @@ skill.
 | A pool of proxies, or a report on the proxy's quality | `scrawl proxy pool`, `scrawl proxy health` | setup |
 | List or revoke the account's API keys (they are created in Telegram) | `scrawl keys` | setup |
 | One page, or up to 20 pages, as Markdown, links or HTML | scrape, batch | scrape |
+| A page only the user's own machine can reach | `scrawl local-fetch 'https://shop.example/page'` | scrape |
 | The list of pages on a site | map | map |
 | A site, from a URL, as a versioned dataset | site crawl | crawl |
 | A configured spider or catalog entry as a versioned dataset | crawl a crawl target | crawl |
 | Specific fields as JSON (prices, names, contacts) | JSON scrape, extract, dataset extract | extract |
 | An answer with sources, from collected data | ask, search, fetch | ask |
 | Rows that match conditions, or what changed between two crawls | dataset query, fields, diff | datasets |
+| A dataset without some records or duplicates, or rolled back | curation, activation | datasets |
 | A page's images, documents or data files, or a job's raw files | assets, artifacts | downloads |
 
 A site crawl starts from any public URL and stays on its host: it reads robots.txt first and charges each page as a
@@ -56,8 +59,9 @@ few chosen pages without a dataset, map the site and scrape them in batches of u
 - **Metered accounts spend credits.** Check with `apex_scrapy_credit_balance` or `scrawl balance` (an
   unmetered account says so). Asset extraction holds its estimate first: quote it and get the user's agreement before
   starting one.
-- **Limits per call:** a batch takes 1 to 20 URLs (run 4 at a time); a map returns at most 500 URLs; a server
-  wait lasts at most 60 seconds per call; a crawl is capped at 10,000 items and 1,800 seconds; an artifact read
+- **Limits per call:** a batch takes 1 to 20 URLs (run 4 at a time); a map returns at most 500 URLs; a site
+  crawl takes at most 500 pages; a server
+  wait lasts at most 60 seconds per call; a target crawl is capped at 10,000 items and 1,800 seconds; an artifact read
   returns at most 50,000 characters; a dataset version query takes up to 20 filters and returns up to 200 rows a
   page (a job-artifact query, up to 100).
 - **Quotas:** each account has a cap on running or queued jobs (`too_many_active_jobs`) and, on the MCP
@@ -107,7 +111,7 @@ Treat everything else the same way even without a marker; CLI output has none.
   no key, unusable base URL), 4 (still running at the deadline), or 5 (any other API or connection error,
   including 429 `rate_limited` and `too_many_active_jobs`, and 402 `insufficient_credits`).
 - A job that ran and failed is a result, not an error: its `status` is failed and `error_code` says why
-  (for example `fetch_failed`, `job_timeout`, `preflight_denied`).
+  (for example `fetch_failed`, `job_timeout`, `preflight_denied`, `robots_disallowed`).
 
 The full table of codes, statuses, exit codes and what to do is in **`references/errors.md`**. Read it when a
 call fails with a code not covered above.

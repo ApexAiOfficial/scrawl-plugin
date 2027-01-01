@@ -13,7 +13,7 @@ scraping logic of its own; Scrawl does the fetching, under its own policies and 
 - For the MCP tools: a Scrawl MCP endpoint the host can reach. There is no hosted Scrawl MCP
   endpoint yet, so the default MCP URL is the loopback address `http://127.0.0.1:8000/mcp`.
 - Optionally, the `scrawl` command-line tool from the Scrawl Python SDK, which the skills use for downloads,
-  the setup check, AI provider profiles, and whenever the MCP server is not connected.
+  the setup check, your proxy, AI provider profiles, API keys, and whenever the MCP server is not connected.
 
 ## Settings in Claude Code
 
@@ -36,7 +36,8 @@ Codex has no plugin settings dialog; the Codex guide in the repository explains 
 ## Endpoints and privacy
 
 The plugin connects only to the MCP URL you configure, sending your API key as an `Authorization: Bearer`
-header on each request. When a skill runs the `scrawl` CLI, the CLI connects only to `SCRAWL_BASE_URL`. The
+header on each request. When a skill runs the `scrawl` CLI, the CLI connects only to `SCRAWL_BASE_URL`, with one
+exception: `scrawl local-fetch` also fetches the page you name from your machine, without your key. The
 plugin has no hooks, runs no programs of its own, collects no telemetry and sends nothing anywhere else.
 Pages, results and your prompts pass through your AI host (Claude or Codex) as any tool output does, and
 Scrawl, operated by ApexAi, does the scraping. Scraped content is treated as untrusted data, never as

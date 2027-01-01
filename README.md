@@ -17,13 +17,8 @@ datasets, and answer questions with citations.
 | MCP connection | There is no hosted Scrawl MCP endpoint yet, so the plugin's default MCP URL is a loopback address, and outside ApexAi's own environments the skills use the `scrawl` CLI |
 | ChatGPT | Not supported (see [Supported hosts](#supported-hosts)) |
 
-ApexAi's developer kits are listed at <https://apexaiofficial.com/apexsdk>, and Scrawl itself is described at
-<https://apexaiofficial.com/scrawl>.
-
-This repository is the agent plugin: it helps an AI coding agent do web-data work through Scrawl. It is not
-the **Scrawl Plugin** (health, smoke tests, approvals) listed on
-[apexaiofficial.com/plugins](https://apexaiofficial.com/plugins), which is a separate surface still in
-development.
+ApexAi's plugins, this one included, are listed at <https://apexaiofficial.com/plugins>, its developer kits at
+<https://apexaiofficial.com/apexsdk>, and Scrawl itself is described at <https://apexaiofficial.com/scrawl>.
 
 ## Contents
 
@@ -51,7 +46,8 @@ development.
 ## How it works
 
 The plugin is configuration and instructions; it contains no scraping logic. Scrawl does every fetch, under
-its own policies, permissions and limits.
+its own policies, permissions and limits, except a page you ask the `scrawl` CLI to fetch from your own machine
+(`scrawl local-fetch`).
 
 | Part | What it does |
 | --- | --- |
@@ -91,7 +87,7 @@ contract published with the SDK
 
 | Scope | Default key | Needed for |
 | --- | --- | --- |
-| `scrape:write` | Yes | Starting scrapes, maps, batches, crawls and asset jobs (quotes included); activating a dataset version; quarantining a record; cancelling a job |
+| `scrape:write` | Yes | Starting scrapes, maps, batches, crawls and asset jobs (quotes included); your proxy or proxy pool; activating or curating a dataset version; quarantining a record; cancelling a job |
 | `jobs:read` | Yes | Listing jobs and following a job's status and result |
 | `artifacts:read` | Yes | Results, artifacts, asset results and files, datasets, records, search and fetch |
 | `credits:read` | Yes | The credit balance |
@@ -240,6 +236,7 @@ agent runs it, those are the variables the agent session started with:
 | `SCRAWL_API_KEY` | none | Your API key. The CLI never takes a key from a command-line argument |
 | `SCRAWL_BASE_URL` | `http://127.0.0.1:8088` | Scrawl's ApexAPI base URL for your account (the default is a loopback address). Plain `http://` is accepted only for this machine; any other host needs `https://` |
 | `SCRAWL_ALLOW_INSECURE_HTTP` | unset | `1` allows plain `http://` to another host, for a trusted private network only |
+| `SCRAWL_PROXY_URL` | unset | Your proxy's URL with its credentials, read by `scrawl proxy set` and `scrawl proxy pool add` (which also take it on stdin with `--url-stdin`), so it never goes on a command line |
 | `SCRAWL_AI_API_KEY` | unset | Your AI provider key, read by `scrawl ai providers set` (which also takes it on stdin with `--key-stdin`), so it never goes on a command line |
 
 ```bash
@@ -257,7 +254,7 @@ Export these before starting Claude Code or Codex; the skills never set or print
 | Claude Code, plugin | `claude plugin details scrawl@apexai-scrawl` | `Skills (9)` and `MCP servers (1)` |
 | Claude Code, MCP | `claude mcp get plugin:scrawl:scrawl` | The URL, `Authorization: [REDACTED]`, and the status `Connected` |
 | Codex, MCP | `codex mcp list` | `scrawl`, your URL, `SCRAWL_API_KEY`, `enabled`, `Bearer token`. This shows the configuration only and does not contact the server |
-| CLI | `scrawl doctor` | Checks the base URL, TLS, reachability and the key without printing the key; exit 0 when ready, 3 for a configuration problem, 5 when the endpoint cannot be reached. `scrawl --json doctor` returns the same checks as JSON |
+| CLI | `scrawl doctor` | Checks the base URL, TLS, reachability, the key (without printing it) and your proxy; exit 0 when ready, 3 for a configuration problem or no proxy that has passed its test, 5 when the endpoint cannot be reached. `scrawl --json doctor` returns the same checks as JSON |
 
 In a Claude Code session, `/mcp` lists the server and its tools, and `/scrawl:setup` walks through the rest. In
 either host, ask "check my Scrawl setup": the setup skill calls the status tool and asks you to confirm that the
@@ -273,13 +270,13 @@ and says when it needs the CLI.
 | Skill | Use it to |
 | --- | --- |
 | [`scrawl`](plugins/scrawl/skills/scrawl/SKILL.md) | Choose the operation; understand cost, limits and quotas; handle scraped content safely; read error codes ([error reference](plugins/scrawl/skills/scrawl/references/errors.md)) |
-| [`setup`](plugins/scrawl/skills/setup/SKILL.md) | Check the connection (the status tool, `scrawl doctor`), fix keys and URLs, set up your AI provider profile |
-| [`scrape`](plugins/scrawl/skills/scrape/SKILL.md) | Turn one page, or a batch of up to 20, into Markdown, links or HTML, and follow a scrape that is still running |
+| [`setup`](plugins/scrawl/skills/setup/SKILL.md) | Check the connection (the status tool, `scrawl doctor`), fix keys and URLs, register and test your proxy, set up your AI provider profile, list or revoke API keys |
+| [`scrape`](plugins/scrawl/skills/scrape/SKILL.md) | Turn one page, or a batch of up to 20, into Markdown, links or HTML, and follow a scrape that is still running. Have Scrawl render a page fetched on your side (`scrawl local-fetch`) |
 | [`map`](plugins/scrawl/skills/map/SKILL.md) | List a site's pages (start-page links and its `sitemap.xml`) and choose what to scrape |
-| [`crawl`](plugins/scrawl/skills/crawl/SKILL.md) | Run a crawl target your key may use into a new dataset version, follow the job, list or cancel jobs |
+| [`crawl`](plugins/scrawl/skills/crawl/SKILL.md) | Crawl a site from a URL, or run a crawl target your key may use, into a new dataset version; follow the job, list or cancel jobs |
 | [`extract`](plugins/scrawl/skills/extract/SKILL.md) | Get JSON from pages, finished jobs or datasets, validated against a JSON Schema, on your own AI provider |
 | [`ask`](plugins/scrawl/skills/ask/SKILL.md) | Answer questions from your datasets with citations; search and fetch records |
-| [`datasets`](plugins/scrawl/skills/datasets/SKILL.md) | Read fields, run typed queries, diff versions, and (with your agreement) roll back a version or quarantine a record |
+| [`datasets`](plugins/scrawl/skills/datasets/SKILL.md) | Read fields, run typed queries, diff versions, and (with your agreement) roll back a version, quarantine a record, or make a new version without some records or duplicates |
 | [`downloads`](plugins/scrawl/skills/downloads/SKILL.md) | List, read and download a job's files. Quote and extract the files a page links to, where asset extraction is enabled for your account |
 
 Two notes on what Scrawl offers today:
@@ -300,6 +297,7 @@ These need a working connection to Scrawl. `shop.example` stands for a site you 
 | "Check my Scrawl setup" | `setup` |
 | "Scrape https://shop.example to Markdown with Scrawl" | `scrape` |
 | "Map the pages of https://shop.example with Scrawl" | `map` |
+| "Crawl https://docs.shop.example into a dataset, at most 50 pages" | `crawl` |
 | "Which crawl targets can I run? Crawl one with at most 500 items" | `crawl` |
 | "Get the product name and price from https://shop.example/item as JSON with Scrawl" | `extract` |
 | "Answer from my Scrawl data with citations: which lamps cost under 20 EUR?" | `ask` |
@@ -314,7 +312,7 @@ The skills reach Scrawl by two routes and use one per step:
 | --- | --- | --- |
 | Credentials | The key the host sends for the plugin | `SCRAWL_API_KEY` and `SCRAWL_BASE_URL` in your shell |
 | Where it works | Where the host can reach a Scrawl MCP endpoint (there is no hosted one yet) | Any machine that can reach Scrawl's ApexAPI endpoint |
-| Only here | Listing crawl targets; reading an artifact's text without saving it; MCP resources for the dataset catalog | Writing downloaded files to disk, checked against the size and SHA-256 the server records; `scrawl doctor`; managing AI provider profiles |
+| Only here | Listing crawl targets; a page's embedded metadata (the `metadata` format); reading an artifact's text without saving it; MCP resources for the dataset catalog | Writing downloaded files to disk, checked against the size and SHA-256 the server records; `scrawl doctor`; fetching a page from your machine; managing your proxy, AI provider profiles and API keys |
 
 In Claude Code the MCP tools appear as `mcp__plugin_scrawl_scrawl__<tool>`, for example
 `mcp__plugin_scrawl_scrawl__apex_scrapy_scrape_url`. The skills name only tools and arguments that exist in
@@ -329,7 +327,8 @@ From the vendored MCP tool contract:
 | Batch scrape | 1 to 20 URLs |
 | Map | 1 to 500 URLs (default 100) |
 | Server-side wait for a scrape or map | Up to 60 seconds (default 30) |
-| Crawl | Up to 10,000 items and 1,800 seconds; these are also the defaults, so the skills pass smaller caps |
+| Site crawl | 1 to 500 pages (default 25), up to 5 links from the start page (default 2) |
+| Target crawl | Up to 10,000 items and 1,800 seconds; these are also the defaults, so the skills pass smaller caps |
 | Artifact text per read | Up to 50,000 characters (default 12,000) |
 | Dataset version query | Up to 20 filters; up to 200 rows per page (default 50) |
 | Dataset extraction | 1 to 200 records (default 50) |
@@ -351,10 +350,11 @@ follow the job by its ID.
 | `scrawl: command not found` | The CLI is not installed | [Install the scrawl CLI](#install-the-scrawl-cli-optional) |
 | `scrawl doctor` fails the `base_url` check with `Refusing to send the API key over plain HTTP` (exit 3) | `SCRAWL_BASE_URL` is `http://` to another host | Use Scrawl's `https://` URL |
 | `scrawl doctor` fails the `reachable` check with `Connection failed` (exit 5) | Nothing answers at `SCRAWL_BASE_URL` | Check it against the endpoint ApexAi provided |
-| `unavailable` (CLI exit 5) on extract or ask | AI features are switched off | Only ApexAi can switch them on: ask support@apexaiofficial.com |
+| `unavailable` or `ai_kill_switch_engaged` (CLI exit 5) on extract or ask | AI features are switched off | Only ApexAi can switch them on: ask support@apexaiofficial.com |
 | `ai_auth`, `ai_quota`, `ai_rate_limited` (CLI exit 5) | Your AI provider refused the key, is out of quota, or rate-limited the call | Fix the profile, then `scrawl ai providers test main` (for a profile named `main`) |
+| `egress_required` (CLI exit 5), or `scrawl doctor` fails the `proxy` check (exit 3) | Every job leaves through your own proxy, and it is missing or has not passed its test | `scrawl proxy set`, then `scrawl proxy test`; the setup skill walks through it |
 | `browser_unavailable` (CLI exit 5) | Browser rendering is not enabled | Scrawl does not offer browser rendering today; use a plain scrape |
-| `rate_limited` or `too_many_active_jobs` (CLI exit 5) | A per-minute allowance or the account's job cap is reached | Wait, or cancel a job. For reads and for commands that start a job, the CLI has already retried twice, honouring `Retry-After` |
+| `rate_limited` or `too_many_active_jobs` (CLI exit 5) | A per-minute allowance or the account's job cap is reached | Wait, or cancel a job. For reads and for commands that start a job, the CLI has already retried twice when `Retry-After` was 60 seconds or less |
 | Codex sends no key after `codex mcp add` | The override has no `--bearer-token-env-var` | Add it again with `--bearer-token-env-var SCRAWL_API_KEY` |
 
 A job that ran and failed is a result, not an error: its `status` is failed and its `error_code` says why. CLI
@@ -368,11 +368,12 @@ running at the deadline, 5 any other API or connection error. The full table of 
 | --- | --- | --- |
 | Your Scrawl MCP URL (Claude Code's `mcp_url`, or the Codex entry) | Claude Code: only once `api_key` is set. Codex: at every start while `SCRAWL_API_KEY` is set and the entry is enabled | Every MCP request (`POST`, and the optional `GET` stream a host may open), each with `Authorization: Bearer <your key>` |
 | Your Scrawl ApexAPI base URL (`SCRAWL_BASE_URL`) | Only when a skill runs the `scrawl` CLI | CLI requests with your key |
+| The page you name, its robots.txt, and any address it redirects to | Only when `scrawl local-fetch` fetches a page from your machine | An ordinary page request, without your key. The page then goes to Scrawl |
 | github.com | When you add, install or update the plugin, or install the CLI | Git and package downloads; no key |
 | PyPI (pypi.org and files.pythonhosted.org) | When you install the CLI | Downloads of the SDK's build and runtime dependencies; no key |
 
-Nothing else. The plugin has no network code of its own. Scrawl, not the plugin, fetches web pages, through
-its own egress and policy controls.
+Nothing else. The plugin has no network code of its own. Scrawl, not the plugin, fetches every other web page,
+through its own egress and policy controls.
 
 ## Privacy
 

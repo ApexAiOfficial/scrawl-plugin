@@ -12,7 +12,7 @@ import json
 import re
 
 import pytest
-from conftest import CONTRACT, DOC_FILES, ROOT, SKILL_FILES, load_json, tools
+from conftest import CONTRACT, DOC_FILES, PLUGIN, ROOT, SKILL_FILES, SKILLS_DIR, load_json, tools
 
 TOOLS = tools()
 FILES = [*SKILL_FILES, *DOC_FILES]
@@ -128,3 +128,58 @@ def test_the_result_fields_the_skills_read_exist(tool: str) -> None:
         properties |= set(definition.get("properties", {}))
     missing = [field for field in RESULT_FIELDS[tool] if field not in properties]
     assert not missing, f"{tool} no longer returns {missing}"
+
+
+def _skill(name: str) -> str:
+    return " ".join((SKILLS_DIR / name / "SKILL.md").read_text(encoding="utf-8").split())
+
+
+def _listed(sentence: str) -> set[str]:
+    return set(re.findall(r"`([a-z_]+)`", sentence))
+
+
+def _choices(tool: str, argument: str) -> set[str]:
+    """The values the contract allows in a list argument."""
+    [values] = [option["items"]["enum"] for option in TOOLS[tool]["inputSchema"]["properties"][argument]["anyOf"]
+                if "items" in option]
+    return set(values)
+
+
+def test_the_scrape_skill_lists_every_format() -> None:
+    [sentence] = re.findall(r"- `formats` takes (.+?)\. ", _skill("scrape"))
+    assert _listed(sentence) == _choices("apex_scrapy_scrape_url", "formats")
+
+
+def test_the_downloads_skill_lists_every_asset_class() -> None:
+    [sentence] = re.findall(r"1\. Classes are (.+?)[;.] ", _skill("downloads"))
+    assert _listed(sentence) == _choices("apex_scrapy_extract_assets", "classes")
+
+
+def test_the_skills_write_job_states_as_the_contract_does() -> None:
+    states = TOOLS["apex_scrapy_get_job"]["outputSchema"]["$defs"]["JobStatus"]["enum"]
+    for path in SKILL_FILES:
+        text = path.read_text(encoding="utf-8")
+        assert not [state for state in states if state.upper() in text], path.name
+
+
+def test_the_readmes_limits_are_the_contracts() -> None:
+    crawl = TOOLS["apex_scrapy_crawl_site"]["inputSchema"]["properties"]
+    pages, depth = crawl["max_pages"], crawl["max_depth"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert (f"| Site crawl | {pages['minimum']} to {pages['maximum']} pages (default {pages['default']}), up to "
+            f"{depth['maximum']} links from the start page (default {depth['default']}) |") in readme
+
+
+def test_the_readme_table_covers_site_crawls_local_fetch_and_curation() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rows = {name: row for name, row in re.findall(r"^\| \[`([a-z]+)`\]\([^)]+\) \| (.+) \|$", readme, re.M)}
+    for skill, needle in (("crawl", "from a URL"), ("scrape", "local-fetch"), ("datasets", "duplicates"),
+                          ("setup", "API keys")):
+        assert needle in rows[skill], skill
+
+
+@pytest.mark.parametrize("path", [ROOT / "README.md", PLUGIN / "README.md"], ids=lambda p: str(p.relative_to(ROOT)))
+def test_the_endpoint_lists_name_the_page_a_local_fetch_contacts(path) -> None:
+    """``scrawl local-fetch`` is the one command that contacts a host other than Scrawl's."""
+    section = re.search(r"^## Endpoints.*?(?=^## |\Z)", path.read_text(encoding="utf-8"), re.M | re.S)
+    assert section and "`scrawl local-fetch`" in section.group(0)

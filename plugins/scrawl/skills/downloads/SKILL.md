@@ -7,8 +7,8 @@ description: This skill should be used when the user asks to "download the image
 
 Two kinds of files:
 
-- **Assets:** the images, video, audio, documents, data files or web assets that one page links to, fetched by
-  an asset job. On a hosted account this is billable.
+- **Assets:** the images, video, audio, documents, data files, web assets or archives that one page links to,
+  fetched by an asset job. On a hosted account this is billable.
 - **Artifacts:** the files a job already produced (for example the raw HTML response, or a crawl's JSONL).
 
 **Route.** Only the `scrawl` CLI writes files to disk, and it verifies each one: use it for every download.
@@ -26,8 +26,9 @@ text without saving them.
 | What was skipped and why | `apex_scrapy_asset_result(job_id, view)` with view `skipped` | `scrawl assets-result job_123 --wait 60 --view skipped` |
 | Read a stored document's text (an asset with a `text_url`) | `apex_scrapy_asset_text(job_id, asset_id, max_chars, start_char)` | `scrawl assets-result job_123 --text asset_abc` |
 
-1. Classes are `images`, `video`, `audio`, `documents`, `data` and `web_assets`; ask for only the ones the user
-   wants. Bounds: `max_items` 1 to 1,000 (default 100), `max_bytes` up to 150 MiB (default 50 MiB).
+1. Classes are `images`, `video`, `audio`, `documents`, `data`, `web_assets` and `archives`; ask for only the ones
+   the user wants. Without classes, a job covers all but `archives`, which are stored with a list of their contents,
+   never unpacked, and not always scanned for malware. Bounds: `max_items` 1 to 1,000 (default 100), `max_bytes` up to 150 MiB (default 50 MiB).
 2. Show the quote (the credits it would hold, the balance, whether egress is ready) and get the user's
    agreement before step 2. Extract with exactly the classes, `max_items` and `max_bytes` you quoted, and
    `max_credits` at or below the agreed amount: a larger estimate is refused with `budget_exceeded` and
@@ -86,7 +87,7 @@ text without saving them.
 | CLI exit 2 | A file already exists where the download would go | Pick an empty folder; never delete the user's files to make room |
 | CLI exit 4 | The asset job is still running | Follow up with `scrawl assets-result job_123 --wait 60` |
 | `budget_exceeded` (CLI exit 5) | The estimate is above `max_credits` | Quote again; raise the cap only with the user's agreement |
-| `egress_required` (CLI exit 5) | The account needs a usable proxy for asset jobs | Tell the user; nothing was fetched |
+| `egress_required` (CLI exit 5) | The user's proxy is missing or has not passed its test; nothing was fetched | Load the setup skill, step 4 |
 | `insufficient_credits` (CLI exit 5) | The hosted balance cannot cover the hold | Show the balance; narrow the classes or limits |
 | `invalid_artifact_name` or `unsafe_artifact_path` (CLI exit 5) | Not a listed artifact name | List the artifacts and use a listed name |
 
