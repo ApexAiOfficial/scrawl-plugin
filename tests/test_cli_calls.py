@@ -133,6 +133,32 @@ def test_the_error_table_matches_the_real_cli(scrawl_cli, capsys, code: str) -> 
     assert f"[{code}]" in capsys.readouterr().err
 
 
+def test_the_error_reference_covers_every_code(scrawl_cli) -> None:
+    """Every code in the SDK's copy of the error catalogue, and the codes only the SDK raises, is explained."""
+    from scrawl import ErrorCode
+
+    documented = set(re.findall(r"`([a-z_]+)`", ERRORS_MD.read_text(encoding="utf-8")))
+    codes = {code.value for code in ErrorCode} | {"redirect_refused", "link_local_refused"}
+    assert codes - documented == set()
+
+
+def _advises_a_retry(text: str) -> bool:
+    return re.search(r"\bretry (?:once|later|after|when|in a)|\bsend it again\b", text, re.I) is not None
+
+
+def test_no_retry_is_advised_for_a_code_that_is_not_retryable(scrawl_cli) -> None:
+    """The catalogue marks each code retryable or not; after some of them a resend may repeat (and charge) work."""
+    from scrawl._errors import RETRYABLE
+
+    advice = []
+    for line in ERRORS_MD.read_text(encoding="utf-8").splitlines():
+        if line.startswith("| `"):
+            codes = re.findall(r"`([a-z_]+)`", line.split("|")[1])
+            advice += [(code, line) for code in codes if RETRYABLE.get(code) is False and _advises_a_retry(line)]
+    assert advice == []
+    assert _advises_a_retry("Retry once; then report it") and not _advises_a_retry("Never retry it")
+
+
 @pytest.mark.parametrize("path", FILES, ids=lambda p: str(p.relative_to(ROOT)))
 def test_every_promised_exit_code_is_right(path) -> None:
     """A line that names error codes and exactly one ``exit N`` must give each code its real exit code."""
