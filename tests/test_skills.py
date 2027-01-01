@@ -5,7 +5,17 @@ from __future__ import annotations
 import re
 
 import pytest
-from conftest import EXPECTED_SKILLS, PLUGIN, SKILL_FILES, SKILLS, SKILLS_DIR, frontmatter, load_json, without_code_blocks
+from conftest import (
+    EXPECTED_SKILLS,
+    PLUGIN,
+    ROOT,
+    SKILL_FILES,
+    SKILLS,
+    SKILLS_DIR,
+    frontmatter,
+    load_json,
+    without_code_blocks,
+)
 
 TASK_SKILLS = [name for name in EXPECTED_SKILLS if name != "scrawl"]
 
@@ -113,3 +123,13 @@ def test_skills_use_only_declared_non_sensitive_settings(path) -> None:
     options = load_json(PLUGIN / ".claude-plugin" / "plugin.json")["userConfig"]
     for key in re.findall(r"\$\{user_config\.([a-z_]+)\}", path.read_text(encoding="utf-8")):
         assert key in options and not options[key].get("sensitive"), key
+
+
+def test_the_setup_skill_names_every_scope_a_key_can_lack() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    scopes = re.findall(r"^\| `([a-z]+:[a-z]+)` \| (?:Yes|No) \|", readme, re.M)
+    assert {"scrape:write", "ai:use", "ai:configure", "keys:manage"} <= set(scopes)
+    setup = (SKILLS_DIR / "setup" / "SKILL.md").read_text(encoding="utf-8")
+    [row] = [line for line in setup.splitlines() if line.startswith("| 403 `forbidden`")]
+    assert [scope for scope in scopes if f"`{scope}`" not in row] == []
+    assert "need the `ai:configure` scope" in " ".join(setup.split())

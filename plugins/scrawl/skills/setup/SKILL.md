@@ -1,6 +1,6 @@
 ---
 name: setup
-description: This skill should be used when the user asks to "set up Scrawl", "connect Scrawl", "check my Scrawl setup", "run scrawl doctor", "install the scrawl CLI", "why can't you reach Scrawl", "configure my Scrawl API key", "change my Scrawl endpoint", "set up my AI provider for Scrawl", or "my Scrawl key lacks a scope", or when the scrawl command is not found, some or all Scrawl MCP tools are missing, or a Scrawl call fails with an authentication, connection or configuration error.
+description: This skill should be used when the user asks to "set up Scrawl", "connect Scrawl", "check my Scrawl setup", "run scrawl doctor", "install the scrawl CLI", "why can't you reach Scrawl", "configure my Scrawl API key", "change my Scrawl endpoint", "set up my AI provider for Scrawl", "list my Scrawl API keys", "revoke a Scrawl API key", or "my Scrawl key lacks a scope", or when the scrawl command is not found, some or all Scrawl MCP tools are missing, or a Scrawl call fails with an authentication, connection or configuration error.
 ---
 
 # Set up and check Scrawl
@@ -9,8 +9,8 @@ Find out which route works (MCP tools, `scrawl` CLI, or both), fix what is missi
 successful call.
 
 **Route.** Check the MCP tools first when they are available (step 1); the CLI check (step 2) is needed for
-downloads, AI provider profiles, and whenever Scrawl's MCP endpoint is not reachable from this host. Only the CLI has
-`scrawl doctor`. Never ask the user to type an API key into the conversation, never put a key on a command
+downloads, the proxy, AI provider profiles, API keys, and whenever Scrawl's MCP endpoint is not reachable from this
+host. Only the CLI has `scrawl doctor`. Never ask the user to type an API key into the conversation, never put a key on a command
 line, and never print or echo one: keys go into the host's masked settings or the user's own shell.
 
 ## 1. Check the MCP route
@@ -45,9 +45,9 @@ scrawl --json doctor             # the same checks as JSON: {"ok": ..., "checks"
 scrawl balance                   # a first authenticated call; needs the credits:read scope
 ```
 
-`scrawl doctor` exits 0 when ready (a key without `jobs:read`, or a proxy that has not passed its test, is only a
-warning: see step 4), 3 for a configuration
-problem (no key, a refused key, an unusable base URL, a TLS failure) and 5 when the endpoint cannot be reached.
+`scrawl doctor` exits 0 when ready (a key without `jobs:read` or `scrape:write` is only a warning), 3 for a
+configuration problem (no key, a refused key, an unusable base URL, a TLS failure, no proxy that has passed its
+test: see step 4) and 5 when the endpoint cannot be reached.
 Report the failing check by name. A 403 from `scrawl balance` means the key lacks `credits:read`, not that it
 is invalid.
 
@@ -135,9 +135,9 @@ scrape whose `outcome` is `pipeline_failed`. Say so before the first job, and ne
 
 ## 5. Set up the user's AI provider (only for JSON, extract and ask)
 
-Scrawl runs JSON extraction and ask on the user's own AI provider account; the key needs the `ai:use` scope,
-and AI features must be switched on (otherwise these commands fail with `unavailable`, exit 5).
-Profiles are managed only with the CLI. The provider key never goes on the command line or into the
+Scrawl runs JSON extraction and ask on the user's own AI provider account. The key needs the `ai:use` scope for
+them, and AI features must be switched on. Profiles are managed only with the CLI; the commands below need the
+`ai:configure` scope. The provider key never goes on the command line or into the
 conversation: the user either exports `SCRAWL_AI_API_KEY` before starting the session (the CLI reads it from
 there), or runs the `set` command in their own terminal with `--key-stdin` and pastes the key there.
 
@@ -154,6 +154,10 @@ and `custom` (an OpenAI-compatible endpoint given with `--base-url`; Scrawl refu
 `--model` with the model the user names. Only `deepseek` and `anthropic` have a server default (used when
 `--model` is omitted); for the others a missing model is refused with `invalid_request`. Never choose a model
 for the user.
+
+## 6. List or revoke API keys
+
+Only when the user asks. Read `references/api-keys.md` first: revoking is permanent, and needs their clear yes.
 
 ## Safety
 
@@ -175,10 +179,10 @@ for the user.
 | Some Scrawl MCP tools are missing | The key lacks their scope, or the MCP endpoint is limited to read-only tools | Use the CLI for that step, or ask ApexAi (support@apexaiofficial.com) for a key with the scope |
 | Connection refused at the MCP URL | Nothing listens there | Correct the URL to the MCP endpoint ApexAi provided. Without a reachable endpoint, use the CLI route |
 | 401 `invalid_token`, or the host asks for a sign-in | The key was refused | Set a valid key; Scrawl has no browser sign-in |
-| 403 `forbidden` (CLI exit 3) | The key lacks a scope | Ask ApexAi for a key with the scope (`scrape:write`, `jobs:read`, `artifacts:read`, `credits:read`, `ai:use`) |
+| 403 `forbidden` (CLI exit 3) | The key lacks a scope | Ask ApexAi for a key with the scope (`scrape:write`, `jobs:read`, `artifacts:read`, `credits:read`, `ai:use`, `ai:configure`); `keys:manage` is set in Telegram (step 6) |
 | CLI exit 3 with no key | `SCRAWL_API_KEY` is not in the environment | The user exports it and restarts the session |
 | CLI refuses an `http://` base URL | Plain HTTP to another host would expose the key | Use `https://` |
-| `unavailable` (CLI exit 5) from `scrawl ai providers` | AI features are switched off | Only ApexAi can turn them on |
+| `unavailable` or `ai_kill_switch_engaged` (CLI exit 5) | AI features are switched off | Only ApexAi can turn them on |
 | `egress_required` (CLI exit 5) | No proxy, or it has not passed a test | Step 4: the user sets it, then `scrawl proxy test` |
 | `ai_*` errors | The AI provider profile is wrong or out of quota | Step 5, then `scrawl ai providers test main` |
 
