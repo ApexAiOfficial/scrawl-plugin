@@ -5,6 +5,35 @@ and versions follow [Semantic Versioning](https://semver.org/). The version in
 `plugins/scrawl/.claude-plugin/plugin.json` and `plugins/scrawl/.codex-plugin/plugin.json` is the plugin's
 version in both hosts.
 
+## 0.1.7 (2027-01-01)
+
+Works with the Scrawl Python SDK 0.1.6 (the `scrawl` CLI), as 0.1.6 did. The plugin and the SDK now carry separate
+version numbers.
+
+### Added
+- The setup skill lists the account's API keys and revokes one (`scrawl keys list`, `scrawl keys revoke`), with the
+  scope they need and a clear yes before a revocation.
+- The Codex guide names the two changes Codex can make without asking (activating a dataset version and curating a
+  dataset) and gives the setting that makes it ask. The README, `SECURITY.md` and the datasets skill say so too.
+- The error reference covers every code: the missing API codes, the ones only a failed job or the MCP server reports,
+  and the ones the CLI raises itself, `scrawl local-fetch` included.
+- The scrape skill names the `metadata` format, the size limit of a page sent over MCP, and the charge for a page
+  rendered from your side. The downloads skill names the `archives` class.
+- The README covers site crawls and their limits, `scrawl local-fetch`, curation, the proxy and `SCRAWL_PROXY_URL`.
+
+### Fixed
+- The README said that this is not the plugin listed on apexaiofficial.com/plugins. It is.
+- The `codex exec` example was refused with `invalid transport` unless you had defined your own server entry. It now
+  uses the setting for a plugin's server.
+- The setup skill said that managing AI provider profiles needs `ai:use`; it needs `ai:configure`. It also called a
+  proxy that has not passed its test a warning: `scrawl doctor` exits 3.
+- The error reference said to retry after `internal_error`, `internal` and `unavailable`. Work may already have started,
+  so it now says to check the job list first, or to follow the message.
+- The endpoint lists said that the CLI connects only to Scrawl. `scrawl local-fetch` also contacts the page you name.
+- The Codex, connecting and testing guides read the key with `read -rs`, so it does not stay in the shell history.
+- The proxy pool reference points at the charging rule where it is, and the crawl skill writes job states in lower
+  case.
+
 ## 0.1.6 (2026-12-22)
 
 Works with the Scrawl Python SDK 0.1.6 (the `scrawl` CLI). The matching TypeScript SDK is 0.1.7.
