@@ -62,7 +62,8 @@ The CLI starts and follows crawls when the user already knows the target name.
 - `scrawl site-crawl-status` exits 0 once done and completed, 1 if it failed or was cancelled, and 4 while it runs.
 - `apex_scrapy_cancel_job(job_id)` with the `crawl_id` (or `scrawl cancel crawl_123`) stops it. Pages in flight
   finish and are kept.
-- `resume_from` continues an ended crawl of the same URL without fetching its pages again.
+- `resume_from` (CLI `--resume-from crawl_123`) continues an ended crawl of the same URL without fetching its
+  finished pages again.
 
 ## Other jobs
 
@@ -94,8 +95,8 @@ user's agreement.
 
 | Result | Meaning | Do |
 | --- | --- | --- |
-| `status` FAILED | The crawl ran and failed | Report the job's status and exit details; do not restart it unasked |
-| `status` PENDING or RUNNING | The wait ended first | Check again in a minute (`wait_seconds` 60, or `scrawl job job_123 --wait 60`) |
+| `status` failed | The crawl ran and failed | Report the job's status and exit details; do not restart it unasked |
+| `status` pending or running | The wait ended first | Check again in a minute (`wait_seconds` 60, or `scrawl job job_123 --wait 60`) |
 | `dispatch_refused` (CLI exit 5) | The key may not run this target | List the allowed targets with `apex_scrapy_list_spiders()`; the CLI cannot list them, so otherwise ask the user |
 | `too_many_active_jobs` (CLI exit 5) | The job limit is reached | Wait, or cancel a job with the user's agreement |
 | `insufficient_credits` (CLI exit 5) | The hosted balance is too low | Check `apex_scrapy_credit_balance` or `scrawl balance` and tell the user |

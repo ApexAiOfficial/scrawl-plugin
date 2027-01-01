@@ -58,7 +58,7 @@ and offer to scrape the pages the user cares about.
 
 | Result | Meaning | Do |
 | --- | --- | --- |
-| Status failed (CLI exit 1) | The start page could not be fetched; `error` and `warnings` say why | Report it; do not retry a `preflight_denied` site |
+| Status failed (CLI exit 1) | The start page could not be fetched; `error` and `warnings` say why | Report it; do not retry when `preflight_denied` or `robots_disallowed` blocks it |
 | Pending (CLI exit 4) | The start page was still loading | Map once more with a 60-second wait, then report |
 | `browser_unavailable` (CLI exit 5) | Browser rendering is not available | Map with the static engine |
 | Very few URLs | The site builds links with JavaScript, or has no sitemap | Offer the browser engine if available, or scrape the start page's links |

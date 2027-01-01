@@ -52,10 +52,12 @@ def main(argv: list[str] | None = None) -> int:
             "repository": "https://github.com/ApexAiOfficial/scrawl-sdk",
             "path": f"contracts/{NAME}",
             "contract_digest": sdk_manifest["digest"],
-            "backend_version": sdk_manifest["source"]["backend_version"],
             "synced": date.today().isoformat(),
         },
     }
+    backend_version = sdk_manifest.get("source", {}).get("backend_version")
+    if backend_version and backend_version != "unknown":         # the SDK writes "unknown" when it has no version
+        manifest["source"]["backend_version"] = backend_version
     (CONTRACTS / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"vendored {NAME} ({len(data)} bytes) from contract {sdk_manifest['digest']}")
     return 0
