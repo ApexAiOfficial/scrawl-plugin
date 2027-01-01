@@ -6,7 +6,7 @@ public issue.
 ## Run the checks
 
 ```bash
-python -m pip install pytest "git+https://github.com/ApexAiOfficial/scrawl-sdk@py-v0.1.6#subdirectory=python"
+python -m pip install pytest "git+https://github.com/ApexAiOfficial/scrawl-sdk@py-v0.1.7#subdirectory=python"
 SCRAWL_PLUGIN_REQUIRE_CLI=1 python -m pytest tests
 claude plugin validate --strict .
 claude plugin validate --strict ./plugins/scrawl
